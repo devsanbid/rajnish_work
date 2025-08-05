@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
+import { doctorsAPI, appointmentsAPI } from '../../services/api';
 
 const AppointmentPage = () => {
   const navigate = useNavigate();
@@ -26,15 +27,22 @@ const AppointmentPage = () => {
       setLoading(true);
       try {
         // Fetch real appointments and doctors from API
-        // const appointmentsResponse = await appointmentsAPI.getPatientAppointments();
-        // const doctorsResponse = await doctorsAPI.getAll();
-
-        // For now, set empty arrays until APIs are implemented
+        const doctorsResponse = await doctorsAPI.getAll();
+        
+        // For now, set empty appointments until patient appointments API is implemented
         setAppointments([]);
         setFilteredAppointments([]);
-        setDoctors([]);
+        
+        // Set doctors from API response
+        if (doctorsResponse.success && doctorsResponse.data.doctors) {
+          console.log('Doctors received from API:', doctorsResponse.data.doctors);
+          setDoctors(doctorsResponse.data.doctors);
+        } else {
+          console.log('No doctors found in API response:', doctorsResponse);
+          setDoctors([]);
+        }
       } catch (error) {
-        console.error('Error loading appointments:', error);
+        console.error('Error loading data:', error);
         // Set empty arrays on error
         setAppointments([]);
         setFilteredAppointments([]);
@@ -90,14 +98,14 @@ const AppointmentPage = () => {
     try {
       const newAppointment = {
         id: `APT-${Date.now()}`,
-        doctorName: selectedDoctor?.name,
+        doctorName: selectedDoctor?.user ? `${selectedDoctor.user.firstName} ${selectedDoctor.user.lastName}` : 'Unknown Doctor',
         department: selectedDoctor?.specialty,
         date: data.appointmentDate,
         time: availableSlots.find(slot => slot.value === data.appointmentTime)?.label,
         status: 'scheduled',
         type: data.appointmentType,
         reason: data.reason,
-        fee: selectedDoctor?.fee
+        fee: selectedDoctor?.consultationFee || 'N/A'
       };
 
       setAppointments([newAppointment, ...appointments]);
@@ -378,7 +386,7 @@ const AppointmentPage = () => {
                     <option value="">Choose a doctor...</option>
                     {doctors.map(doctor => (
                       <option key={doctor.id} value={doctor.id}>
-                        {doctor.name} - {doctor.specialty}
+                        {doctor.user ? `${doctor.user.firstName} ${doctor.user.lastName}` : 'Unknown Doctor'}{doctor.specialty ? ` - ${doctor.specialty}` : ''}
                       </option>
                     ))}
                   </select>
@@ -390,20 +398,16 @@ const AppointmentPage = () => {
                 {selectedDoctor && (
                   <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                     <div className="flex items-center space-x-4">
-                      <img 
-                        src={selectedDoctor.image} 
-                        alt={selectedDoctor.name}
-                        className="w-16 h-16 rounded-full object-cover"
-                      />
+                      <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center">
+                        <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                      </div>
                       <div>
-                        <h4 className="font-medium text-gray-900">{selectedDoctor.name}</h4>
+                        <h4 className="font-medium text-gray-900">{selectedDoctor.user ? `${selectedDoctor.user.firstName} ${selectedDoctor.user.lastName}` : 'Unknown Doctor'}</h4>
                         <p className="text-sm text-gray-600">{selectedDoctor.specialty}</p>
-                        <div className="flex items-center space-x-2 mt-1">
-                          {renderStars(Math.floor(selectedDoctor.rating))}
-                          <span className="text-sm text-gray-600">({selectedDoctor.rating})</span>
-                        </div>
-                        <p className="text-sm text-gray-600">{selectedDoctor.experience}</p>
-                        <p className="text-lg font-bold text-blue-600">${selectedDoctor.fee}</p>
+                        <p className="text-sm text-gray-600">{selectedDoctor.experience} years experience</p>
+                        <p className="text-sm text-gray-600">{selectedDoctor.user?.email}</p>
                       </div>
                     </div>
                   </div>
