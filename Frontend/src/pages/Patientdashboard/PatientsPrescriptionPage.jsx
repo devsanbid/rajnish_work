@@ -15,128 +15,7 @@ const PatientPrescriptionPage = () => {
   const [shippingAddress, setShippingAddress] = useState('');
   const [insuranceCoverage, setInsuranceCoverage] = useState(0);
 
-  // Sample prescriptions data[5]
-  const samplePrescriptions = [
-    {
-      id: 'RX-2025-001',
-      prescribedBy: 'Dr. Sarah Johnson',
-      department: 'Cardiology',
-      date: '2025-07-15',
-      status: 'active',
-      medications: [
-        {
-          name: 'Lisinopril',
-          dosage: '10mg',
-          frequency: 'Once daily',
-          duration: '30 days',
-          instructions: 'Take with food in the morning',
-          quantity: 30,
-          refills: 2,
-          refillsUsed: 0,
-          cost: 25.99
-        },
-        {
-          name: 'Metformin',
-          dosage: '500mg',
-          frequency: 'Twice daily',
-          duration: '30 days',
-          instructions: 'Take with meals',
-          quantity: 60,
-          refills: 2,
-          refillsUsed: 0,
-          cost: 15.50
-        }
-      ],
-      diagnosis: 'Hypertension, Type 2 Diabetes',
-      notes: 'Monitor blood pressure and blood sugar levels regularly. Return for follow-up in 4 weeks.',
-      pharmacyInstructions: 'Patient counseled on medication administration and side effects.',
-      expiryDate: '2025-08-15',
-      pharmacy: 'Central Pharmacy',
-      cost: 41.49,
-      isPurchased: false
-    },
-    {
-      id: 'RX-2025-002',
-      prescribedBy: 'Dr. Emily Davis',
-      department: 'Dermatology',
-      date: '2025-07-18',
-      status: 'pending',
-      medications: [
-        {
-          name: 'Hydrocortisone Cream',
-          dosage: '1%',
-          frequency: 'Twice daily',
-          duration: '14 days',
-          instructions: 'Apply thin layer to affected area',
-          quantity: 1,
-          refills: 1,
-          refillsUsed: 0,
-          cost: 12.99
-        }
-      ],
-      diagnosis: 'Eczema',
-      notes: 'Apply as needed for itching and inflammation. Avoid face and genital areas.',
-      pharmacyInstructions: 'Topical use only. Patient advised on proper application.',
-      expiryDate: '2025-08-18',
-      pharmacy: 'Main Street Pharmacy',
-      cost: 12.99,
-      isPurchased: false
-    },
-    {
-      id: 'RX-2025-003',
-      prescribedBy: 'Dr. Michael Wilson',
-      department: 'General Medicine',
-      date: '2025-07-10',
-      status: 'completed',
-      medications: [
-        {
-          name: 'Amoxicillin',
-          dosage: '500mg',
-          frequency: 'Three times daily',
-          duration: '10 days',
-          instructions: 'Complete full course even if feeling better',
-          quantity: 30,
-          refills: 0,
-          refillsUsed: 0,
-          cost: 18.75
-        }
-      ],
-      diagnosis: 'Bacterial infection',
-      notes: 'Complete antibiotic course. Return if symptoms persist after completion.',
-      pharmacyInstructions: 'Patient counseled on completing full antibiotic course.',
-      expiryDate: '2025-07-20',
-      pharmacy: 'Health Plus Pharmacy',
-      cost: 18.75,
-      isPurchased: true
-    },
-    {
-      id: 'RX-2025-004',
-      prescribedBy: 'Dr. James Miller',
-      department: 'Orthopedics',
-      date: '2025-07-05',
-      status: 'expired',
-      medications: [
-        {
-          name: 'Ibuprofen',
-          dosage: '400mg',
-          frequency: 'Three times daily as needed',
-          duration: '7 days',
-          instructions: 'Take with food. Do not exceed 1200mg per day',
-          quantity: 21,
-          refills: 1,
-          refillsUsed: 1,
-          cost: 8.99
-        }
-      ],
-      diagnosis: 'Post-operative pain',
-      notes: 'For pain management after knee surgery. Use ice packs and elevate leg.',
-      pharmacyInstructions: 'Patient advised on maximum daily dose and food requirements.',
-      expiryDate: '2025-07-12',
-      pharmacy: 'MediCare Pharmacy',
-      cost: 8.99,
-      isPurchased: true
-    }
-  ];
+
 
   useEffect(() => {
     const loadPrescriptions = async () => {
@@ -145,9 +24,9 @@ const PatientPrescriptionPage = () => {
         const storedUser = localStorage.getItem('hospitalUser') || sessionStorage.getItem('hospitalUser');
         if (storedUser) {
           const userData = JSON.parse(storedUser);
-          const patientId = userData.patientId || userData.id;
+          const userId = userData.id;
           
-          const response = await prescriptionsAPI.getByPatient(patientId);
+          const response = await prescriptionsAPI.getByUser(userId);
           if (response.success || response.status === 'success') {
             const prescriptionsData = response.data?.prescriptions || response.data || [];
             
@@ -157,7 +36,7 @@ const PatientPrescriptionPage = () => {
               department: prescription.doctor?.department?.name || 'General Medicine',
               date: prescription.createdAt || prescription.date,
               status: prescription.status || 'active',
-              medications: prescription.medications ? JSON.parse(prescription.medications) : [],
+              medications: Array.isArray(prescription.medications) ? prescription.medications : (prescription.medications ? JSON.parse(prescription.medications) : []),
               diagnosis: prescription.diagnosis || 'Not specified',
               notes: prescription.notes || '',
               pharmacyInstructions: prescription.pharmacyInstructions || '',
@@ -170,17 +49,19 @@ const PatientPrescriptionPage = () => {
             setPrescriptions(formattedPrescriptions);
             setFilteredPrescriptions(formattedPrescriptions);
           } else {
-            setPrescriptions(samplePrescriptions);
-            setFilteredPrescriptions(samplePrescriptions);
+            console.error('Failed to load prescriptions:', response.error || response.message);
+            setPrescriptions([]);
+            setFilteredPrescriptions([]);
           }
         } else {
-          setPrescriptions(samplePrescriptions);
-          setFilteredPrescriptions(samplePrescriptions);
+          console.error('No user data found in storage');
+          setPrescriptions([]);
+          setFilteredPrescriptions([]);
         }
       } catch (error) {
         console.error('Error loading prescriptions:', error);
-        setPrescriptions(samplePrescriptions);
-        setFilteredPrescriptions(samplePrescriptions);
+        setPrescriptions([]);
+        setFilteredPrescriptions([]);
       } finally {
         setLoading(false);
       }

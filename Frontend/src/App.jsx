@@ -97,7 +97,7 @@ import DoctorAppointmentPage from './pages/Doctordashboard/AppointmentPage';
 import DoctorAppointmentManagementPage from './pages/Doctordashboard/DoctorAppointmentManagementPage';
 import Doctordashboard from './pages/Doctordashboard/Doctordashboard';
 import DoctorProfilePage from './pages/Doctordashboard/DoctorProfilePage';
-import DoctorSchedulePage from './pages/Doctordashboard/DoctorSchedulePage';
+
 import PatientsPage from './pages/Doctordashboard/PatientsPage';
 import PrescriptionsPage from './pages/Doctordashboard/PrescriptionsPage';
 import ReviewsPage from './pages/Doctordashboard/ReviewsPage';
@@ -332,12 +332,6 @@ function AppContent() {
                     {/* Appointments */}
                     <Route path="appointments" element={<Navigate to="/doctor/appointments/manage" replace />} />
                     <Route path="appointments/manage" element={<DoctorAppointmentManagementPage />} />
-                    <Route path="appointments/add" element={<DoctorAppointmentPage />} />
-                    <Route path="appointments/:id" element={<DoctorAppointmentPage />} />
-                    
-                    {/* Schedule */}
-                    <Route path="schedule" element={<DoctorSchedulePage />} />
-                    <Route path="schedule/edit" element={<DoctorSchedulePage />} />
                     
                     {/* Patients */}
                     <Route path="patients" element={<PatientsPage />} />

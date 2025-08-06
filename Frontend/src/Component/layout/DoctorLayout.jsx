@@ -121,9 +121,7 @@ const DoctorLayout = ({ children }) => {
       case 'prescription':
         navigate('/doctor/prescriptions');
         break;
-      case 'schedule':
-        navigate('/doctor/schedule');
-        break;
+
       default:
         break;
     }
@@ -143,7 +141,7 @@ const DoctorLayout = ({ children }) => {
     if (path.includes('/dashboard')) return 'Doctor Dashboard';
     if (path.includes('/appointments')) return 'My Appointments';
     if (path.includes('/patients')) return 'My Patients';
-    if (path.includes('/schedule')) return 'My Schedule';
+
     if (path.includes('/prescriptions')) return 'Prescriptions';
     if (path.includes('/reviews')) return 'Patient Reviews';
     if (path.includes('/profile')) return 'My Profile';

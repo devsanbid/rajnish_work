@@ -50,7 +50,19 @@ const getAllPrescriptions = async (req, res) => {
       where: whereClause,
       limit: parseInt(limit),
       offset: parseInt(offset),
-      order: [['createdAt', 'DESC']]
+      order: [['createdAt', 'DESC']],
+      include: [
+        {
+          model: User,
+          as: 'patient',
+          attributes: { exclude: ['password'] }
+        },
+        {
+          model: User,
+          as: 'doctor',
+          attributes: { exclude: ['password'] }
+        }
+      ]
     });
 
     const totalPages = Math.ceil(count / limit);
@@ -150,10 +162,19 @@ const createPrescription = async (req, res) => {
 
     const prescriptionId = `PRESC-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
+    const finalDoctorId = req.user && req.user.role === 'doctor' ? req.user.id : doctorId;
+
+    if (!finalDoctorId) {
+      return res.status(400).json({
+        success: false,
+        error: 'Doctor ID is required. Please ensure you are logged in as a doctor or provide a valid doctorId.'
+      });
+    }
+
     const prescription = await Prescription.create({
       prescriptionId,
       patientId,
-      doctorId,
+      doctorId: finalDoctorId,
       appointmentId,
       diagnosis,
       symptoms,
@@ -187,22 +208,14 @@ const createPrescription = async (req, res) => {
     const createdPrescription = await Prescription.findByPk(prescription.id, {
       include: [
         {
-          model: Patient,
+          model: User,
           as: 'patient',
-          include: [{
-            model: User,
-            as: 'user',
-            attributes: { exclude: ['password'] }
-          }]
+          attributes: { exclude: ['password'] }
         },
         {
-          model: Doctor,
+          model: User,
           as: 'doctor',
-          include: [{
-            model: User,
-            as: 'user',
-            attributes: { exclude: ['password'] }
-          }]
+          attributes: { exclude: ['password'] }
         }
       ]
     });
@@ -335,6 +348,56 @@ const getPrescriptionsByPatient = async (req, res) => {
     });
   } catch (error) {
     console.error('Get prescriptions by patient error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Internal server error'
+    });
+  }
+};
+
+const getPrescriptionsByUserId = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const { page = 1, limit = 10 } = req.query;
+
+    const user = await User.findByPk(userId);
+    if (!user || user.role !== 'patient') {
+      return res.status(404).json({
+        success: false,
+        error: 'Patient not found'
+      });
+    }
+
+    const offset = (page - 1) * limit;
+
+    const { count, rows: prescriptions } = await Prescription.findAndCountAll({
+      where: { patientId: userId },
+      include: [
+        {
+          model: User,
+          as: 'doctor',
+          attributes: ['firstName', 'lastName']
+        }
+      ],
+      order: [['createdAt', 'DESC']],
+      limit: parseInt(limit),
+      offset: parseInt(offset)
+    });
+
+    res.status(200).json({
+      success: true,
+      data: {
+        prescriptions,
+        pagination: {
+          currentPage: parseInt(page),
+          totalPages: Math.ceil(count / limit),
+          totalItems: count,
+          itemsPerPage: parseInt(limit)
+        }
+      }
+    });
+  } catch (error) {
+    console.error('Get prescriptions by user ID error:', error);
     res.status(500).json({
       success: false,
       error: 'Internal server error'
@@ -492,6 +555,7 @@ module.exports = {
   updatePrescription,
   deletePrescription,
   getPrescriptionsByPatient,
+  getPrescriptionsByUserId,
   getPrescriptionsByDoctor,
   searchPrescriptions,
   purchasePrescription

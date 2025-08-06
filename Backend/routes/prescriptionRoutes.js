@@ -8,22 +8,24 @@ const {
   updatePrescription,
   deletePrescription,
   getPrescriptionsByPatient,
+  getPrescriptionsByUserId,
   getPrescriptionsByDoctor,
   searchPrescriptions,
   purchasePrescription
 } = require('../controllers/prescriptionController');
 
-const { protect } = require('../middleware/auth');
+const { authenticateToken } = require('../middleware/auth');
 
-router.get('/', getAllPrescriptions);
-router.get('/search', searchPrescriptions);
-router.get('/patient/:patientId', getPrescriptionsByPatient);
-router.get('/doctor/:doctorId', getPrescriptionsByDoctor);
+router.get('/', authenticateToken, getAllPrescriptions);
+router.get('/search', authenticateToken, searchPrescriptions);
+router.get('/patient/:patientId', authenticateToken, getPrescriptionsByPatient);
+router.get('/user/:userId', authenticateToken, getPrescriptionsByUserId);
+router.get('/doctor/:doctorId', authenticateToken, getPrescriptionsByDoctor);
 
-router.get('/:id', getPrescription);
-router.post('/', createPrescription);
-router.post('/:id/purchase', purchasePrescription);
-router.put('/:id', updatePrescription);
-router.delete('/:id', deletePrescription);
+router.get('/:id', authenticateToken, getPrescription);
+router.post('/', authenticateToken, createPrescription);
+router.post('/:id/purchase', authenticateToken, purchasePrescription);
+router.put('/:id', authenticateToken, updatePrescription);
+router.delete('/:id', authenticateToken, deletePrescription);
 
 module.exports = router;

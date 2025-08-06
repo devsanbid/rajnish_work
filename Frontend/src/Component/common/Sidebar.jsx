@@ -177,13 +177,7 @@ const Sidebar = ({
               path: '/doctor/patients',
               badge: null
             },
-            {
-              id: 'schedule',
-              name: 'Schedule',
-              icon: '🗓️',
-              path: '/doctor/schedule',
-              badge: null
-            },
+
             {
               id: 'prescriptions',
               name: 'Prescriptions',

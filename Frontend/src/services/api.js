@@ -290,6 +290,11 @@ export const prescriptionsAPI = {
     return apiRequest(`/prescriptions/patient/${patientId}${queryString ? `?${queryString}` : ''}`);
   },
 
+  getByUser: async (userId, params = {}) => {
+    const queryString = new URLSearchParams(params).toString();
+    return apiRequest(`/prescriptions/user/${userId}${queryString ? `?${queryString}` : ''}`);
+  },
+
   getByDoctor: async (doctorId, params = {}) => {
     const queryString = new URLSearchParams(params).toString();
     return apiRequest(`/prescriptions/doctor/${doctorId}${queryString ? `?${queryString}` : ''}`);

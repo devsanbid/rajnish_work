@@ -485,7 +485,7 @@ const PatientsListPage = () => {
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            navigate('/doctor/appointments/add', { state: { patientId: patient.id } });
+                            navigate('/doctor/appointments/manage', { state: { patientId: patient.id } });
                           }}
                           className="text-purple-600 hover:text-purple-900"
                         >
