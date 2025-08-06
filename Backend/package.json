@@ -8,7 +8,8 @@
     "dev": "nodemon server.js",
     "migrate": "sequelize-cli db:migrate",
     "migrate:undo": "sequelize-cli db:migrate:undo",
-    "seed": "sequelize-cli db:seed:all"
+    "seed": "sequelize-cli db:seed:all",
+    "create-admin": "node scripts/createAdmin.js"
   },
   "dependencies": {
     "express": "^4.18.2",

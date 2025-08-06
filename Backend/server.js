@@ -20,6 +20,7 @@ app.use('/api/prescriptions', require('./routes/prescriptionRoutes'));
 app.use('/api/patients', require('./routes/patientRoutes'));
 app.use('/api/doctor', require('./routes/doctors'));
 app.use('/api/doctors', require('./routes/doctors'));
+app.use('/api/dashboard', require('./routes/dashboardRoutes'));
 
 app.get('/api/health', (req, res) => {
   res.json({

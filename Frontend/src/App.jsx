@@ -88,6 +88,7 @@ import AdminDashboard from './pages/Admindashboard/AdminDashboard';
 import AdminProfileSetting from './pages/Admindashboard/AdminProfileSetting';
 import AppointmentsPage from './pages/Admindashboard/AppointmentsPage';
 import DepartmentPage from './pages/Admindashboard/DepartmentPage';
+import DoctorsListPage from './pages/Admindashboard/DoctorsListPage';
 import PatientsDetailsPage from './pages/Admindashboard/PatientsDetailsPage';
 import PatientsListPage from './pages/Admindashboard/PatientsListPage';
 import RolesAndPremissionPage from './pages/Admindashboard/RolesAndPremissionPage';
@@ -273,7 +274,7 @@ function AppContent() {
                     
                     {/* Doctor Management */}
                     <Route path="doctors" element={<Navigate to="/admin/doctors/list" replace />} />
-                    <Route path="doctors/list" element={<AdminDashboard />} />
+                    <Route path="doctors/list" element={<DoctorsListPage />} />
                     <Route path="doctors/add" element={<AddDoctorPage />} />
                     <Route path="doctors/edit/:id" element={<AddDoctorPage />} />
                     <Route path="doctors/:id" element={<AdminDashboard />} />
