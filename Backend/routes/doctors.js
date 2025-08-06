@@ -2,6 +2,10 @@ const express = require('express');
 const router = express.Router();
 const { User, Appointment } = require('../models');
 const { authenticateToken } = require('../middleware/auth');
+const { getAllDoctors, getDoctorById } = require('../controllers/doctorController');
+
+router.get('/', getAllDoctors);
+router.get('/:id', getDoctorById);
 
 router.get('/patients', authenticateToken, async (req, res) => {
   try {

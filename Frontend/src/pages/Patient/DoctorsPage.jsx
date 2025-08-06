@@ -72,7 +72,7 @@ const DoctorsPage = () => {
             {user.profile_image ? (
               <img
                 src={user.profile_image}
-                alt={`Dr. ${user.first_name} ${user.last_name}`}
+                alt={`Dr. ${doctor.firstName} ${doctor.lastName}`}
                 className="w-16 h-16 rounded-full object-cover"
               />
             ) : (
@@ -84,7 +84,7 @@ const DoctorsPage = () => {
           
           <div className="flex-1 min-w-0">
             <h3 className="text-lg font-semibold text-gray-900 truncate">
-              Dr. {user.first_name} {user.last_name}
+              Dr. {doctor.firstName} {doctor.lastName}
             </h3>
             
             <p className="text-sm text-gray-600 mb-1">

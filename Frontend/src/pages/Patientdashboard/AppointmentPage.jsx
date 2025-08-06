@@ -40,10 +40,10 @@ const AppointmentPage = () => {
             console.log('Loading appointments for patientId:', patientId);
             const appointmentsResponse = await appointmentsAPI.getAll({ patientId: patientId });
             
-            if (appointmentsResponse.success && appointmentsResponse.data.appointments) {
+            if (appointmentsResponse.status === 'success' && appointmentsResponse.data.appointments) {
               const formattedAppointments = appointmentsResponse.data.appointments.map(apt => ({
                 id: apt.appointment_id,
-                doctorName: apt.doctor?.user ? `${apt.doctor.user.first_name} ${apt.doctor.user.last_name}` : 'Unknown Doctor',
+                doctorName: apt.doctor?.user ? `${apt.doctor.user.firstName} ${apt.doctor.user.lastName}` : 'Unknown Doctor',
                 specialty: apt.doctor?.specialty || 'Unknown Specialty',
                 date: apt.appointment_date,
                 time: apt.appointment_time,
@@ -69,7 +69,7 @@ const AppointmentPage = () => {
         }
         
         // Set doctors from API response
-        if (doctorsResponse.success && doctorsResponse.data && doctorsResponse.data.doctors) {
+        if (doctorsResponse.status === 'success' && doctorsResponse.data && doctorsResponse.data.doctors) {
           console.log('Doctors received from API:', doctorsResponse.data);
           setDoctors(doctorsResponse.data.doctors);
         } else {
@@ -173,7 +173,7 @@ const AppointmentPage = () => {
 
       const response = await appointmentsAPI.create(appointmentData);
       
-      if (response.success) {
+      if (response.status === 'success') {
          setShowBookModal(false);
          reset();
          alert('✅ Appointment booked successfully!');
@@ -186,10 +186,10 @@ const AppointmentPage = () => {
              const patientId = userData.patientId || userData.id;
              const appointmentsResponse = await appointmentsAPI.getAll({ patientId: patientId });
              
-             if (appointmentsResponse.success && appointmentsResponse.data.appointments) {
+             if (appointmentsResponse.status === 'success' && appointmentsResponse.data.appointments) {
                const formattedAppointments = appointmentsResponse.data.appointments.map(apt => ({
                  id: apt.appointment_id,
-                 doctorName: apt.doctor?.user ? `${apt.doctor.user.first_name} ${apt.doctor.user.last_name}` : 'Unknown Doctor',
+                 doctorName: apt.doctor?.user ? `${apt.doctor.user.firstName} ${apt.doctor.user.lastName}` : 'Unknown Doctor',
                  department: apt.doctor?.specialty || apt.department?.name || 'Unknown Department',
                  date: apt.appointment_date,
                  time: apt.appointment_time,
@@ -483,7 +483,7 @@ const AppointmentPage = () => {
                     <option value="">Choose a doctor...</option>
                     {doctors.map(doctor => (
                       <option key={doctor.id} value={doctor.id}>
-                        {`${doctor.first_name} ${doctor.last_name}` || 'Unknown Doctor'}
+                        {`${doctor.firstName} ${doctor.lastName}` || 'Unknown Doctor'}
                       </option>
                     ))}
                   </select>
@@ -504,7 +504,7 @@ const AppointmentPage = () => {
                             </svg>
                           </div>
                           <div>
-                            <h4 className="font-medium text-gray-900">{`${currentDoctor.first_name} ${currentDoctor.last_name}` || 'Unknown Doctor'}</h4>
+                            <h4 className="font-medium text-gray-900">{`${currentDoctor.firstName} ${currentDoctor.lastName}` || 'Unknown Doctor'}</h4>
                             <p className="text-sm text-gray-600">Doctor</p>
                             <p className="text-sm text-gray-600">{currentDoctor.email}</p>
                           </div>

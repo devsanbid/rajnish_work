@@ -107,19 +107,19 @@ const getAppointment = async (req, res) => {
 const createAppointment = async (req, res) => {
   try {
     const {
-      patient_id,
-      doctor_id,
-      appointment_date,
-      appointment_time,
-      appointment_type,
+      patientId,
+      doctorId,
+      appointmentDate,
+      appointmentTime,
+      appointmentType,
       symptoms,
       notes,
       duration,
-      consultation_fee
+      consultationFee
     } = req.body;
 
-    const patient = await User.findOne({ where: { id: patient_id, role: 'patient' } });
-    const doctor = await User.findOne({ where: { id: doctor_id, role: 'doctor' } });
+    const patient = await User.findOne({ where: { id: patientId, role: 'patient' } });
+    const doctor = await User.findOne({ where: { id: doctorId, role: 'doctor' } });
 
     if (!patient || !doctor) {
       return res.status(400).json({
@@ -130,9 +130,9 @@ const createAppointment = async (req, res) => {
 
     const existingAppointment = await Appointment.findOne({
       where: {
-        doctor_id,
-        appointment_date,
-        appointment_time,
+        doctor_id: doctorId,
+        appointment_date: appointmentDate,
+        appointment_time: appointmentTime,
         status: { [Op.notIn]: ['cancelled', 'completed'] }
       }
     });
@@ -148,15 +148,15 @@ const createAppointment = async (req, res) => {
 
     const appointment = await Appointment.create({
       appointment_id: appointmentId,
-      patient_id,
-      doctor_id,
-      appointment_date,
-      appointment_time,
-      appointment_type: appointment_type || 'consultation',
+      patient_id: patientId,
+      doctor_id: doctorId,
+      appointment_date: appointmentDate,
+      appointment_time: appointmentTime,
+      appointment_type: appointmentType || 'consultation',
       symptoms,
       notes,
       duration: duration || 30,
-      consultation_fee: consultation_fee || 0
+      consultation_fee: consultationFee || 0
     });
 
     const newAppointment = await Appointment.findByPk(appointment.id, {

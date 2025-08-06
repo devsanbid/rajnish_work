@@ -17,6 +17,7 @@ app.use('/api/appointments', require('./routes/appointments'));
 app.use('/api/invoices', require('./routes/invoices'));
 app.use('/api/reviews', require('./routes/reviews'));
 app.use('/api/doctor', require('./routes/doctors'));
+app.use('/api/doctors', require('./routes/doctors'));
 
 app.get('/api/health', (req, res) => {
   res.json({
