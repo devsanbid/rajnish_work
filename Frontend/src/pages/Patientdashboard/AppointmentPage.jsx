@@ -26,12 +26,47 @@ const AppointmentPage = () => {
     const loadData = async () => {
       setLoading(true);
       try {
+        // Get current user data
+        const storedUser = localStorage.getItem('hospitalUser') || sessionStorage.getItem('hospitalUser');
+        
         // Fetch real appointments and doctors from API
         const doctorsResponse = await doctorsAPI.getAll();
         
-        // For now, set empty appointments until patient appointments API is implemented
-        setAppointments([]);
-        setFilteredAppointments([]);
+        // Fetch patient appointments if user is logged in
+        if (storedUser) {
+          try {
+            const userData = JSON.parse(storedUser);
+            const patientId = userData.patientId || userData.id;
+            console.log('Loading appointments for patientId:', patientId);
+            const appointmentsResponse = await appointmentsAPI.getAll({ patientId: patientId });
+            
+            if (appointmentsResponse.success && appointmentsResponse.data.appointments) {
+              const formattedAppointments = appointmentsResponse.data.appointments.map(apt => ({
+                id: apt.appointmentId,
+                doctorName: apt.doctor?.user ? `${apt.doctor.user.first_name} ${apt.doctor.user.last_name}` : 'Unknown Doctor',
+                department: apt.doctor?.specialty || apt.department?.name || 'Unknown Department',
+                date: apt.appointmentDate,
+                time: apt.appointmentTime,
+                status: apt.status,
+                type: apt.appointmentType,
+                reason: apt.symptoms || apt.notes || 'No reason provided',
+                fee: apt.consultationFee || 'N/A'
+              }));
+              setAppointments(formattedAppointments);
+              setFilteredAppointments(formattedAppointments);
+            } else {
+              setAppointments([]);
+              setFilteredAppointments([]);
+            }
+          } catch (appointmentError) {
+            console.error('Error fetching appointments:', appointmentError);
+            setAppointments([]);
+            setFilteredAppointments([]);
+          }
+        } else {
+          setAppointments([]);
+          setFilteredAppointments([]);
+        }
         
         // Set doctors from API response
         if (doctorsResponse.success && doctorsResponse.data.doctors) {
@@ -67,7 +102,10 @@ const AppointmentPage = () => {
 
   useEffect(() => {
     if (selectedDoctorId) {
+      console.log('Looking for doctor with ID:', selectedDoctorId);
+      console.log('Available doctors:', doctors);
       const doctor = doctors.find(d => d.id === selectedDoctorId);
+      console.log('Found doctor:', doctor);
       setSelectedDoctor(doctor);
       // Generate available slots for the selected doctor
       generateAvailableSlots();
@@ -96,22 +134,81 @@ const AppointmentPage = () => {
 
   const onSubmit = async (data) => {
     try {
-      const newAppointment = {
-        id: `APT-${Date.now()}`,
-        doctorName: selectedDoctor?.user ? `${selectedDoctor.user.firstName} ${selectedDoctor.user.lastName}` : 'Unknown Doctor',
-        department: selectedDoctor?.specialty,
-        date: data.appointmentDate,
-        time: availableSlots.find(slot => slot.value === data.appointmentTime)?.label,
-        status: 'scheduled',
-        type: data.appointmentType,
-        reason: data.reason,
-        fee: selectedDoctor?.consultationFee || 'N/A'
-      };
+      const storedUser = localStorage.getItem('hospitalUser') || sessionStorage.getItem('hospitalUser');
+      if (!storedUser) {
+        alert('❌ Please log in to book an appointment.');
+        return;
+      }
 
-      setAppointments([newAppointment, ...appointments]);
-      setShowBookModal(false);
-      reset();
-      alert('✅ Appointment booked successfully!');
+      const userData = JSON.parse(storedUser);
+      
+      const selectedDoctorFromForm = data.doctorId;
+      const doctorFromList = doctors.find(d => d.id == selectedDoctorFromForm);
+      
+      console.log('Form doctorId:', selectedDoctorFromForm);
+      console.log('Doctor from list:', doctorFromList);
+      console.log('All doctors:', doctors);
+      console.log('User data:', userData);
+      
+      // Get patient ID from user data (assuming it's stored in userData.patientId)
+      const patientId = userData.patientId || userData.id;
+      console.log('Using patientId:', patientId);
+      
+      const appointmentData = {
+        patientId: patientId,
+        doctorId: doctorFromList?.id || selectedDoctorFromForm,
+        departmentId: doctorFromList?.departmentId,
+        appointmentDate: data.appointmentDate,
+        appointmentTime: data.appointmentTime,
+        appointmentType: data.appointmentType || 'consultation',
+        patientType: 'existing',
+        priority: 'normal',
+        symptoms: data.reason || '',
+        notes: data.notes || '',
+        duration: 30,
+        consultationFee: doctorFromList?.consultationFee || 0
+      };
+      
+      console.log('Selected doctor object:', selectedDoctor);
+      console.log('Appointment data being sent:', appointmentData);
+
+      const response = await appointmentsAPI.create(appointmentData);
+      
+      if (response.success) {
+         setShowBookModal(false);
+         reset();
+         alert('✅ Appointment booked successfully!');
+         
+         // Reload appointments from API to get updated data
+         const storedUser = localStorage.getItem('hospitalUser') || sessionStorage.getItem('hospitalUser');
+         if (storedUser) {
+           try {
+             const userData = JSON.parse(storedUser);
+             const patientId = userData.patientId || userData.id;
+             const appointmentsResponse = await appointmentsAPI.getAll({ patientId: patientId });
+             
+             if (appointmentsResponse.success && appointmentsResponse.data.appointments) {
+               const formattedAppointments = appointmentsResponse.data.appointments.map(apt => ({
+                 id: apt.appointmentId,
+                 doctorName: apt.doctor?.user ? `${apt.doctor.user.first_name} ${apt.doctor.user.last_name}` : 'Unknown Doctor',
+                 department: apt.doctor?.specialty || apt.department?.name || 'Unknown Department',
+                 date: apt.appointmentDate,
+                 time: apt.appointmentTime,
+                 status: apt.status,
+                 type: apt.appointmentType,
+                 reason: apt.symptoms || apt.notes || 'No reason provided',
+                 fee: apt.consultationFee || 'N/A'
+               }));
+               setAppointments(formattedAppointments);
+               setFilteredAppointments(formattedAppointments);
+             }
+           } catch (reloadError) {
+             console.error('Error reloading appointments:', reloadError);
+           }
+         }
+       } else {
+        throw new Error(response.error || 'Failed to create appointment');
+      }
     } catch (error) {
       console.error('Error booking appointment:', error);
       alert('❌ Failed to book appointment. Please try again.');
@@ -386,7 +483,7 @@ const AppointmentPage = () => {
                     <option value="">Choose a doctor...</option>
                     {doctors.map(doctor => (
                       <option key={doctor.id} value={doctor.id}>
-                        {doctor.user ? `${doctor.user.firstName} ${doctor.user.lastName}` : 'Unknown Doctor'}{doctor.specialty ? ` - ${doctor.specialty}` : ''}
+                        {doctor.user ? `${doctor.user.first_name} ${doctor.user.last_name}` : 'Unknown Doctor'}{doctor.specialty ? ` - ${doctor.specialty}` : ''}
                       </option>
                     ))}
                   </select>
@@ -395,22 +492,27 @@ const AppointmentPage = () => {
                   )}
                 </div>
 
-                {selectedDoctor && (
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <div className="flex items-center space-x-4">
-                      <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center">
-                        <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
+                {selectedDoctorId && (
+                  (() => {
+                    const currentDoctor = doctors.find(d => d.id == selectedDoctorId);
+                    return currentDoctor ? (
+                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                        <div className="flex items-center space-x-4">
+                          <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center">
+                            <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                          </div>
+                          <div>
+                            <h4 className="font-medium text-gray-900">{currentDoctor.user ? `${currentDoctor.user.first_name} ${currentDoctor.user.last_name}` : 'Unknown Doctor'}</h4>
+                            <p className="text-sm text-gray-600">{currentDoctor.specialty}</p>
+                            <p className="text-sm text-gray-600">{currentDoctor.experience} years experience</p>
+                            <p className="text-sm text-gray-600">{currentDoctor.user?.email}</p>
+                          </div>
+                        </div>
                       </div>
-                      <div>
-                        <h4 className="font-medium text-gray-900">{selectedDoctor.user ? `${selectedDoctor.user.firstName} ${selectedDoctor.user.lastName}` : 'Unknown Doctor'}</h4>
-                        <p className="text-sm text-gray-600">{selectedDoctor.specialty}</p>
-                        <p className="text-sm text-gray-600">{selectedDoctor.experience} years experience</p>
-                        <p className="text-sm text-gray-600">{selectedDoctor.user?.email}</p>
-                      </div>
-                    </div>
-                  </div>
+                    ) : null;
+                  })()
                 )}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -457,10 +559,12 @@ const AppointmentPage = () => {
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="">Select type...</option>
-                    <option value="Consultation">Consultation</option>
-                    <option value="Follow-up">Follow-up</option>
-                    <option value="Emergency">Emergency</option>
-                    <option value="Procedure">Procedure</option>
+                    <option value="consultation">Consultation</option>
+                    <option value="follow-up">Follow-up</option>
+                    <option value="emergency">Emergency</option>
+                    <option value="routine">Routine</option>
+                    <option value="surgery">Surgery</option>
+                    <option value="procedure">Procedure</option>
                   </select>
                   {errors.appointmentType && (
                     <p className="text-red-500 text-sm mt-1">{errors.appointmentType.message}</p>

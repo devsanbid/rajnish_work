@@ -7,7 +7,7 @@ const Appointment = sequelize.define('Appointment', {
     primaryKey: true,
     autoIncrement: true
   },
-  appointmentId: {
+  appointment_id: {
     type: DataTypes.STRING,
     allowNull: false,
     unique: true,
@@ -15,7 +15,7 @@ const Appointment = sequelize.define('Appointment', {
       notEmpty: true
     }
   },
-  patientId: {
+  patient_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
@@ -23,7 +23,7 @@ const Appointment = sequelize.define('Appointment', {
       key: 'id'
     }
   },
-  doctorId: {
+  doctor_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
@@ -31,7 +31,7 @@ const Appointment = sequelize.define('Appointment', {
       key: 'id'
     }
   },
-  departmentId: {
+  department_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
@@ -39,26 +39,26 @@ const Appointment = sequelize.define('Appointment', {
       key: 'id'
     }
   },
-  appointmentDate: {
+  appointment_date: {
     type: DataTypes.DATEONLY,
     allowNull: false,
     validate: {
       notEmpty: true
     }
   },
-  appointmentTime: {
+  appointment_time: {
     type: DataTypes.TIME,
     allowNull: false,
     validate: {
       notEmpty: true
     }
   },
-  appointmentType: {
+  appointment_type: {
     type: DataTypes.ENUM('consultation', 'follow-up', 'emergency', 'routine', 'surgery', 'procedure'),
     allowNull: false,
     defaultValue: 'consultation'
   },
-  patientType: {
+  patient_type: {
     type: DataTypes.ENUM('new', 'existing', 'emergency'),
     allowNull: false,
     defaultValue: 'existing'
@@ -98,21 +98,21 @@ const Appointment = sequelize.define('Appointment', {
       max: 240
     }
   },
-  consultationFee: {
+  consultation_fee: {
     type: DataTypes.DECIMAL(10, 2),
     allowNull: true,
     defaultValue: 0.00
   },
-  paymentStatus: {
+  payment_status: {
     type: DataTypes.ENUM('pending', 'paid', 'partial', 'waived'),
     allowNull: false,
     defaultValue: 'pending'
   },
-  paymentMethod: {
+  payment_method: {
     type: DataTypes.ENUM('cash', 'card', 'insurance', 'online', 'other'),
     allowNull: true
   },
-  insuranceCoverage: {
+  insurance_coverage: {
     type: DataTypes.DECIMAL(5, 2),
     allowNull: true,
     defaultValue: 0.00,
@@ -121,45 +121,45 @@ const Appointment = sequelize.define('Appointment', {
       max: 100
     }
   },
-  insuranceAmount: {
+  insurance_amount: {
     type: DataTypes.DECIMAL(10, 2),
     allowNull: true,
     defaultValue: 0.00
   },
-  patientAmount: {
+  patient_amount: {
     type: DataTypes.DECIMAL(10, 2),
     allowNull: true,
     defaultValue: 0.00
   },
-  reminderSent: {
+  reminder_sent: {
     type: DataTypes.BOOLEAN,
     defaultValue: false
   },
-  reminderDate: {
+  reminder_date: {
     type: DataTypes.DATE,
     allowNull: true
   },
-  followUpDate: {
+  follow_up_date: {
     type: DataTypes.DATEONLY,
     allowNull: true
   },
-  followUpNotes: {
+  follow_up_notes: {
     type: DataTypes.TEXT,
     allowNull: true
   },
-  cancellationReason: {
+  cancellation_reason: {
     type: DataTypes.TEXT,
     allowNull: true
   },
-  cancelledBy: {
+  cancelled_by: {
     type: DataTypes.ENUM('patient', 'doctor', 'admin', 'system'),
     allowNull: true
   },
-  cancelledAt: {
+  cancelled_at: {
     type: DataTypes.DATE,
     allowNull: true
   },
-  completedAt: {
+  completed_at: {
     type: DataTypes.DATE,
     allowNull: true
   },
@@ -175,7 +175,7 @@ const Appointment = sequelize.define('Appointment', {
     type: DataTypes.TEXT,
     allowNull: true
   },
-  reviewDate: {
+  review_date: {
     type: DataTypes.DATE,
     allowNull: true
   }
@@ -184,13 +184,13 @@ const Appointment = sequelize.define('Appointment', {
   timestamps: true,
   indexes: [
     {
-      fields: ['appointmentDate', 'appointmentTime']
+      fields: ['appointment_date', 'appointment_time']
     },
     {
-      fields: ['doctorId', 'appointmentDate']
+      fields: ['doctor_id', 'appointment_date']
     },
     {
-      fields: ['patientId', 'appointmentDate']
+      fields: ['patient_id', 'appointment_date']
     },
     {
       fields: ['status']
@@ -200,13 +200,13 @@ const Appointment = sequelize.define('Appointment', {
 
 // Instance method to get appointment datetime
 Appointment.prototype.getAppointmentDateTime = function() {
-  return new Date(`${this.appointmentDate}T${this.appointmentTime}`);
+  return new Date(`${this.appointment_date}T${this.appointment_time}`);
 };
 
 // Instance method to check if appointment is today
 Appointment.prototype.isToday = function() {
   const today = new Date().toDateString();
-  const appointmentDate = new Date(this.appointmentDate).toDateString();
+  const appointmentDate = new Date(this.appointment_date).toDateString();
   return today === appointmentDate;
 };
 

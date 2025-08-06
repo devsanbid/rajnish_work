@@ -17,14 +17,14 @@ const Doctordashboard = () => {
       if (storedUser) {
         const userData = JSON.parse(storedUser);
         return {
-          name: `${userData.firstName} ${userData.lastName}`,
+          name: `${userData.first_name} ${userData.last_name}`,
           id: `DOC-${userData.id.toString().padStart(3, '0')}`,
           department: userData.department || 'General Medicine',
           specialty: userData.specialty || 'General Practice',
-          avatar: userData.profileImage || null,
+          avatar: userData.profile_image || null,
           status: 'available',
-          firstName: userData.firstName,
-          lastName: userData.lastName,
+          firstName: userData.first_name,
+          lastName: userData.last_name,
           email: userData.email,
           role: userData.role
         };

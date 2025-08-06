@@ -29,21 +29,21 @@ const register = async (req, res) => {
 
     // Create user
     const user = await User.create({
-      firstName,
-      lastName,
+      first_name: firstName,
+      last_name: lastName,
       email,
       password,
       phone,
-      dateOfBirth,
+      date_of_birth: dateOfBirth,
       role
     });
 
     // If user is a patient, create patient record
     if (role === 'patient') {
       await Patient.create({
-        userId: user.id,
-        fullName: `${firstName} ${lastName}`,
-        dateOfBirth: dateOfBirth,
+        user_id: user.id,
+        full_name: `${firstName} ${lastName}`,
+        date_of_birth: dateOfBirth,
         gender: gender,
         phone: phone
       });
@@ -58,12 +58,12 @@ const register = async (req, res) => {
       data: {
         user: {
           id: user.id,
-          firstName: user.firstName,
-          lastName: user.lastName,
+          firstName: user.first_name,
+          lastName: user.last_name,
           email: user.email,
           phone: user.phone,
           role: user.role,
-          isActive: user.isActive
+          isActive: user.is_active
         },
         token
       }
@@ -113,7 +113,7 @@ const login = async (req, res) => {
     }
 
     // Check if user is active
-    if (!user.isActive) {
+    if (!user.is_active) {
       return res.status(401).json({
         success: false,
         error: 'Account is deactivated'
@@ -130,7 +130,7 @@ const login = async (req, res) => {
     }
 
     // Update last login
-    await user.update({ lastLoginAt: new Date() });
+    await user.update({ last_login_at: new Date() });
 
     // Generate token
     const token = generateToken(user.id);
@@ -141,13 +141,13 @@ const login = async (req, res) => {
       data: {
         user: {
           id: user.id,
-          firstName: user.firstName,
-          lastName: user.lastName,
+          firstName: user.first_name,
+          lastName: user.last_name,
           email: user.email,
           phone: user.phone,
           role: user.role,
-          isActive: user.isActive,
-          lastLoginAt: user.lastLoginAt
+          isActive: user.is_active,
+          lastLoginAt: user.last_login_at
         },
         token
       }
@@ -212,15 +212,15 @@ const updateProfile = async (req, res) => {
 
     // Define allowed fields that exist in the database
     const allowedFields = {
-      firstName: firstName,
-      lastName: lastName,
+      first_name: firstName,
+      last_name: lastName,
       phone: phone,
       gender: gender,
-      dateOfBirth: dateOfBirth,
+      date_of_birth: dateOfBirth,
       address: address,
       city: city,
       state: state,
-      zipCode: zipCode
+      zip_code: zipCode
     };
 
     // Filter out undefined/null values and only update provided fields

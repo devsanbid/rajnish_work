@@ -69,10 +69,10 @@ const DoctorsPage = () => {
       <div className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 p-6">
         <div className="flex items-start space-x-4">
           <div className="flex-shrink-0">
-            {user.profileImage ? (
+            {user.profile_image ? (
               <img
-                src={user.profileImage}
-                alt={`Dr. ${user.firstName} ${user.lastName}`}
+                src={user.profile_image}
+                alt={`Dr. ${user.first_name} ${user.last_name}`}
                 className="w-16 h-16 rounded-full object-cover"
               />
             ) : (
@@ -84,7 +84,7 @@ const DoctorsPage = () => {
           
           <div className="flex-1 min-w-0">
             <h3 className="text-lg font-semibold text-gray-900 truncate">
-              Dr. {user.firstName} {user.lastName}
+              Dr. {user.first_name} {user.last_name}
             </h3>
             
             <p className="text-sm text-gray-600 mb-1">

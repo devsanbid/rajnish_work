@@ -8,13 +8,13 @@ module.exports = {
         autoIncrement: true,
         primaryKey: true,
       },
-      patientId: {
+      patient_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
         references: { model: 'patients', key: 'id' },
         onDelete: 'CASCADE',
       },
-      appointmentId: {
+      appointment_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
         references: { model: 'appointments', key: 'id' },
@@ -29,17 +29,17 @@ module.exports = {
         allowNull: false,
         defaultValue: 'unpaid',
       },
-      issuedAt: {
+      issued_at: {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.fn('NOW'),
       },
-      createdAt: {
+      created_at: {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.fn('NOW'),
       },
-      updatedAt: {
+      updated_at: {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.fn('NOW'),

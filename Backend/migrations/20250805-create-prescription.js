@@ -2,33 +2,53 @@
 
 module.exports = {
   up: async (queryInterface, Sequelize) => {
-    await queryInterface.createTable('reviews', {
+    await queryInterface.createTable('prescriptions', {
       id: {
         type: Sequelize.INTEGER,
         autoIncrement: true,
         primaryKey: true,
       },
-      patientId: {
+      patient_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
         references: { model: 'patients', key: 'id' },
         onDelete: 'CASCADE',
       },
-      doctorId: {
+      doctor_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
         references: { model: 'doctors', key: 'id' },
         onDelete: 'CASCADE',
       },
-      rating: {
+      appointment_id: {
         type: Sequelize.INTEGER,
+        allowNull: true,
+        references: { model: 'appointments', key: 'id' },
+        onDelete: 'SET NULL',
+      },
+      medication: {
+        type: Sequelize.STRING,
         allowNull: false,
       },
-      comment: {
+      dosage: {
+        type: Sequelize.STRING,
+        allowNull: true,
+      },
+      instructions: {
         type: Sequelize.TEXT,
         allowNull: true,
       },
-      createdAt: {
+      issued_at: {
+        type: Sequelize.DATE,
+        allowNull: false,
+        defaultValue: Sequelize.fn('NOW'),
+      },
+      created_at: {
+        type: Sequelize.DATE,
+        allowNull: false,
+        defaultValue: Sequelize.fn('NOW'),
+      },
+      updated_at: {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.fn('NOW'),
@@ -36,6 +56,6 @@ module.exports = {
     });
   },
   down: async (queryInterface) => {
-    await queryInterface.dropTable('reviews');
+    await queryInterface.dropTable('prescriptions');
   },
 };

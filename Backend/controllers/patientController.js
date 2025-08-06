@@ -24,7 +24,7 @@ const getAllPatients = async (req, res) => {
     // Search functionality
     if (search) {
       whereClause[Op.or] = [
-        { patientId: { [Op.iLike]: `%${search}%` } },
+        { patient_id: { [Op.iLike]: `%${search}%` } },
         { emergencyContactName: { [Op.iLike]: `%${search}%` } },
         { insuranceProvider: { [Op.iLike]: `%${search}%` } }
       ];
@@ -556,14 +556,14 @@ const getPatientAppointments = async (req, res) => {
     }
 
     const offset = (page - 1) * limit;
-    const whereClause = { patientId: id };
+    const whereClause = { patient_id: id };
 
     if (status) {
       whereClause.status = status;
     }
 
     if (upcoming === 'true') {
-      whereClause.appointmentDate = {
+      whereClause.appointment_date = {
         [Op.gte]: new Date().toISOString().split('T')[0]
       };
     }
@@ -588,7 +588,7 @@ const getPatientAppointments = async (req, res) => {
           ]
         }
       ],
-      order: [['appointmentDate', 'DESC'], ['appointmentTime', 'DESC']],
+      order: [['appointment_date', 'DESC'], ['appointment_time', 'DESC']],
       limit: parseInt(limit),
       offset: parseInt(offset)
     });
@@ -641,7 +641,7 @@ const getPatientPrescriptions = async (req, res) => {
     const offset = (page - 1) * limit;
 
     const { count, rows: prescriptions } = await Prescription.findAndCountAll({
-      where: { patientId: id },
+      where: { patient_id: id },
       include: [
         {
           model: Doctor,
@@ -706,7 +706,7 @@ const getPatientInvoices = async (req, res) => {
     }
 
     const offset = (page - 1) * limit;
-    const whereClause = { patientId: id };
+    const whereClause = { patient_id: id };
 
     if (status) {
       whereClause.status = status;
@@ -793,7 +793,7 @@ const searchPatients = async (req, res) => {
       ],
       where: {
         [Op.or]: [
-          { patientId: { [Op.iLike]: `%${q}%` } },
+          { patient_id: { [Op.iLike]: `%${q}%` } },
           { emergencyContactName: { [Op.iLike]: `%${q}%` } }
         ]
       },

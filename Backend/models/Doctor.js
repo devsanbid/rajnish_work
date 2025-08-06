@@ -7,7 +7,7 @@ const Doctor = sequelize.define('Doctor', {
     primaryKey: true,
     autoIncrement: true
   },
-  userId: {
+  user_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
@@ -15,7 +15,7 @@ const Doctor = sequelize.define('Doctor', {
       key: 'id'
     }
   },
-  doctorId: {
+  doctor_id: {
     type: DataTypes.STRING,
     allowNull: false,
     unique: true,
@@ -23,7 +23,7 @@ const Doctor = sequelize.define('Doctor', {
       notEmpty: true
     }
   },
-  departmentId: {
+  department_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
@@ -31,7 +31,7 @@ const Doctor = sequelize.define('Doctor', {
       key: 'id'
     }
   },
-  licenseNumber: {
+  license_number: {
     type: DataTypes.STRING,
     allowNull: false,
     unique: true,
@@ -39,7 +39,7 @@ const Doctor = sequelize.define('Doctor', {
       notEmpty: true
     }
   },
-  registrationNumber: {
+  registration_number: {
     type: DataTypes.STRING,
     allowNull: true,
     unique: true
@@ -60,7 +60,7 @@ const Doctor = sequelize.define('Doctor', {
       max: 50
     }
   },
-  consultationFee: {
+  consultation_fee: {
     type: DataTypes.DECIMAL(10, 2),
     allowNull: true,
     defaultValue: 0.00,
@@ -72,12 +72,12 @@ const Doctor = sequelize.define('Doctor', {
     type: DataTypes.TEXT,
     allowNull: true
   },
-  employmentType: {
+  employment_type: {
     type: DataTypes.ENUM('full-time', 'part-time', 'contract', 'visiting'),
     allowNull: false,
     defaultValue: 'full-time'
   },
-  joinDate: {
+  join_date: {
     type: DataTypes.DATEONLY,
     allowNull: true
   },
@@ -109,7 +109,7 @@ const Doctor = sequelize.define('Doctor', {
     allowNull: true,
     defaultValue: []
   },
-  researchInterests: {
+  research_interests: {
     type: DataTypes.JSON,
     allowNull: true,
     defaultValue: []
@@ -127,12 +127,12 @@ const Doctor = sequelize.define('Doctor', {
       sunday: { start: '09:00', end: '13:00', isAvailable: false }
     }
   },
-  consultationHours: {
+  consultation_hours: {
     type: DataTypes.JSON,
     allowNull: true,
     defaultValue: {
-      duration: 30, // minutes
-      breakTime: 15, // minutes
+      duration: 30,
+      breakTime: 15,
       maxPatientsPerDay: 20
     }
   },
@@ -145,7 +145,7 @@ const Doctor = sequelize.define('Doctor', {
       max: 5
     }
   },
-  totalReviews: {
+  total_reviews: {
     type: DataTypes.INTEGER,
     allowNull: true,
     defaultValue: 0
@@ -159,7 +159,7 @@ const Doctor = sequelize.define('Doctor', {
     type: DataTypes.TEXT,
     allowNull: true
   },
-  profileImage: {
+  profile_image: {
     type: DataTypes.STRING,
     allowNull: true
   }

@@ -7,7 +7,7 @@ const Invoice = sequelize.define('Invoice', {
     primaryKey: true,
     autoIncrement: true
   },
-  invoiceId: {
+  invoice_id: {
     type: DataTypes.STRING,
     allowNull: false,
     unique: true,
@@ -15,7 +15,7 @@ const Invoice = sequelize.define('Invoice', {
       notEmpty: true
     }
   },
-  patientId: {
+  patient_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
@@ -23,16 +23,15 @@ const Invoice = sequelize.define('Invoice', {
       key: 'id'
     }
   },
-  doctorId: {
+  doctor_id: {
     type: DataTypes.INTEGER,
     allowNull: true,
-    field: 'doctor_id',
     references: {
       model: 'doctors',
       key: 'id'
     }
   },
-  appointmentId: {
+  appointment_id: {
     type: DataTypes.INTEGER,
     allowNull: true,
     references: {
@@ -40,7 +39,7 @@ const Invoice = sequelize.define('Invoice', {
       key: 'id'
     }
   },
-  prescriptionId: {
+  prescription_id: {
     type: DataTypes.INTEGER,
     allowNull: true,
     references: {
@@ -48,12 +47,12 @@ const Invoice = sequelize.define('Invoice', {
       key: 'id'
     }
   },
-  invoiceDate: {
+  invoice_date: {
     type: DataTypes.DATEONLY,
     allowNull: false,
     defaultValue: DataTypes.NOW
   },
-  dueDate: {
+  due_date: {
     type: DataTypes.DATEONLY,
     allowNull: true
   },
@@ -70,7 +69,7 @@ const Invoice = sequelize.define('Invoice', {
       min: 0
     }
   },
-  taxAmount: {
+  tax_amount: {
     type: DataTypes.DECIMAL(10, 2),
     allowNull: true,
     defaultValue: 0.00,
@@ -78,7 +77,7 @@ const Invoice = sequelize.define('Invoice', {
       min: 0
     }
   },
-  taxRate: {
+  tax_rate: {
     type: DataTypes.DECIMAL(5, 2),
     allowNull: true,
     defaultValue: 0.00,
@@ -87,7 +86,7 @@ const Invoice = sequelize.define('Invoice', {
       max: 100
     }
   },
-  discountAmount: {
+  discount_amount: {
     type: DataTypes.DECIMAL(10, 2),
     allowNull: true,
     defaultValue: 0.00,
@@ -95,7 +94,7 @@ const Invoice = sequelize.define('Invoice', {
       min: 0
     }
   },
-  discountPercentage: {
+  discount_percentage: {
     type: DataTypes.DECIMAL(5, 2),
     allowNull: true,
     defaultValue: 0.00,
@@ -104,7 +103,7 @@ const Invoice = sequelize.define('Invoice', {
       max: 100
     }
   },
-  insuranceAmount: {
+  insurance_amount: {
     type: DataTypes.DECIMAL(10, 2),
     allowNull: true,
     defaultValue: 0.00,
@@ -112,7 +111,7 @@ const Invoice = sequelize.define('Invoice', {
       min: 0
     }
   },
-  insuranceCoverage: {
+  insurance_coverage: {
     type: DataTypes.DECIMAL(5, 2),
     allowNull: true,
     defaultValue: 0.00,
@@ -121,7 +120,7 @@ const Invoice = sequelize.define('Invoice', {
       max: 100
     }
   },
-  totalAmount: {
+  total_amount: {
     type: DataTypes.DECIMAL(10, 2),
     allowNull: false,
     defaultValue: 0.00,
@@ -129,7 +128,7 @@ const Invoice = sequelize.define('Invoice', {
       min: 0
     }
   },
-  paidAmount: {
+  paid_amount: {
     type: DataTypes.DECIMAL(10, 2),
     allowNull: true,
     defaultValue: 0.00,
@@ -137,7 +136,7 @@ const Invoice = sequelize.define('Invoice', {
       min: 0
     }
   },
-  balanceAmount: {
+  balance_amount: {
     type: DataTypes.DECIMAL(10, 2),
     allowNull: true,
     defaultValue: 0.00,
@@ -150,20 +149,20 @@ const Invoice = sequelize.define('Invoice', {
     allowNull: false,
     defaultValue: 'draft'
   },
-  paymentStatus: {
+  payment_status: {
     type: DataTypes.ENUM('pending', 'paid', 'partial', 'overdue', 'cancelled'),
     allowNull: false,
     defaultValue: 'pending'
   },
-  paymentMethod: {
+  payment_method: {
     type: DataTypes.ENUM('cash', 'card', 'check', 'bank_transfer', 'insurance', 'online', 'other'),
     allowNull: true
   },
-  paymentDate: {
+  payment_date: {
     type: DataTypes.DATE,
     allowNull: true
   },
-  paymentReference: {
+  payment_reference: {
     type: DataTypes.STRING,
     allowNull: true
   },
@@ -175,43 +174,43 @@ const Invoice = sequelize.define('Invoice', {
     type: DataTypes.TEXT,
     allowNull: true
   },
-  billingAddress: {
+  billing_address: {
     type: DataTypes.TEXT,
     allowNull: true
   },
-  shippingAddress: {
+  shipping_address: {
     type: DataTypes.TEXT,
     allowNull: true
   },
-  isUrgent: {
+  is_urgent: {
     type: DataTypes.BOOLEAN,
     defaultValue: false
   },
-  isRecurring: {
+  is_recurring: {
     type: DataTypes.BOOLEAN,
     defaultValue: false
   },
-  recurringFrequency: {
+  recurring_frequency: {
     type: DataTypes.ENUM('weekly', 'monthly', 'quarterly', 'yearly'),
     allowNull: true
   },
-  nextBillingDate: {
+  next_billing_date: {
     type: DataTypes.DATEONLY,
     allowNull: true
   },
-  reminderSent: {
+  reminder_sent: {
     type: DataTypes.BOOLEAN,
     defaultValue: false
   },
-  reminderDate: {
+  reminder_date: {
     type: DataTypes.DATE,
     allowNull: true
   },
-  overdueDate: {
+  overdue_date: {
     type: DataTypes.DATE,
     allowNull: true
   },
-  lateFees: {
+  late_fees: {
     type: DataTypes.DECIMAL(10, 2),
     allowNull: true,
     defaultValue: 0.00,
@@ -219,7 +218,7 @@ const Invoice = sequelize.define('Invoice', {
       min: 0
     }
   },
-  lateFeeRate: {
+  late_fee_rate: {
     type: DataTypes.DECIMAL(5, 2),
     allowNull: true,
     defaultValue: 0.00,
@@ -228,7 +227,7 @@ const Invoice = sequelize.define('Invoice', {
       max: 100
     }
   },
-  refundAmount: {
+  refund_amount: {
     type: DataTypes.DECIMAL(10, 2),
     allowNull: true,
     defaultValue: 0.00,
@@ -236,23 +235,23 @@ const Invoice = sequelize.define('Invoice', {
       min: 0
     }
   },
-  refundDate: {
+  refund_date: {
     type: DataTypes.DATE,
     allowNull: true
   },
-  refundReason: {
+  refund_reason: {
     type: DataTypes.TEXT,
     allowNull: true
   },
-  cancelledAt: {
+  cancelled_at: {
     type: DataTypes.DATE,
     allowNull: true
   },
-  cancelledBy: {
+  cancelled_by: {
     type: DataTypes.ENUM('patient', 'doctor', 'admin', 'system'),
     allowNull: true
   },
-  cancellationReason: {
+  cancellation_reason: {
     type: DataTypes.TEXT,
     allowNull: true
   }

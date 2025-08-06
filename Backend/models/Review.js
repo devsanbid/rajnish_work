@@ -7,7 +7,7 @@ const Review = sequelize.define('Review', {
     primaryKey: true,
     autoIncrement: true
   },
-  reviewId: {
+  review_id: {
     type: DataTypes.STRING,
     allowNull: false,
     unique: true,
@@ -15,7 +15,7 @@ const Review = sequelize.define('Review', {
       notEmpty: true
     }
   },
-  patientId: {
+  patient_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
@@ -23,7 +23,7 @@ const Review = sequelize.define('Review', {
       key: 'id'
     }
   },
-  doctorId: {
+  doctor_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
@@ -31,7 +31,7 @@ const Review = sequelize.define('Review', {
       key: 'id'
     }
   },
-  appointmentId: {
+  appointment_id: {
     type: DataTypes.INTEGER,
     allowNull: true,
     references: {
@@ -59,20 +59,20 @@ const Review = sequelize.define('Review', {
     type: DataTypes.TEXT,
     allowNull: true
   },
-  reviewDate: {
+  review_date: {
     type: DataTypes.DATEONLY,
     allowNull: false,
     defaultValue: DataTypes.NOW
   },
-  visitDate: {
+  visit_date: {
     type: DataTypes.DATEONLY,
     allowNull: true
   },
-  isAnonymous: {
+  is_anonymous: {
     type: DataTypes.BOOLEAN,
     defaultValue: false
   },
-  isVerified: {
+  is_verified: {
     type: DataTypes.BOOLEAN,
     defaultValue: false
   },
@@ -98,7 +98,7 @@ const Review = sequelize.define('Review', {
       overall_experience: 0
     }
   },
-  helpfulCount: {
+  helpful_count: {
     type: DataTypes.INTEGER,
     allowNull: true,
     defaultValue: 0,
@@ -106,7 +106,7 @@ const Review = sequelize.define('Review', {
       min: 0
     }
   },
-  notHelpfulCount: {
+  not_helpful_count: {
     type: DataTypes.INTEGER,
     allowNull: true,
     defaultValue: 0,
@@ -114,7 +114,7 @@ const Review = sequelize.define('Review', {
       min: 0
     }
   },
-  reportCount: {
+  report_count: {
     type: DataTypes.INTEGER,
     allowNull: true,
     defaultValue: 0,
@@ -122,19 +122,19 @@ const Review = sequelize.define('Review', {
       min: 0
     }
   },
-  isReported: {
+  is_reported: {
     type: DataTypes.BOOLEAN,
     defaultValue: false
   },
-  reportedReason: {
+  reported_reason: {
     type: DataTypes.TEXT,
     allowNull: true
   },
-  reportedAt: {
+  reported_at: {
     type: DataTypes.DATE,
     allowNull: true
   },
-  reportedBy: {
+  reported_by: {
     type: DataTypes.INTEGER,
     allowNull: true,
     references: {
@@ -142,11 +142,11 @@ const Review = sequelize.define('Review', {
       key: 'id'
     }
   },
-  adminNotes: {
+  admin_notes: {
     type: DataTypes.TEXT,
     allowNull: true
   },
-  moderatedBy: {
+  moderated_by: {
     type: DataTypes.INTEGER,
     allowNull: true,
     references: {
@@ -154,23 +154,23 @@ const Review = sequelize.define('Review', {
       key: 'id'
     }
   },
-  moderatedAt: {
+  moderated_at: {
     type: DataTypes.DATE,
     allowNull: true
   },
-  moderationReason: {
+  moderation_reason: {
     type: DataTypes.TEXT,
     allowNull: true
   },
-  responseFromDoctor: {
+  response_from_doctor: {
     type: DataTypes.TEXT,
     allowNull: true
   },
-  responseDate: {
+  response_date: {
     type: DataTypes.DATE,
     allowNull: true
   },
-  isPublic: {
+  is_public: {
     type: DataTypes.BOOLEAN,
     defaultValue: true
   },
@@ -188,11 +188,11 @@ const Review = sequelize.define('Review', {
     allowNull: true,
     defaultValue: 'en'
   },
-  ipAddress: {
+  ip_address: {
     type: DataTypes.STRING,
     allowNull: true
   },
-  userAgent: {
+  user_agent: {
     type: DataTypes.TEXT,
     allowNull: true
   }

@@ -320,7 +320,7 @@ const getDepartmentById = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName', 'profileImage']
+              attributes: ['first_name', 'last_name', 'profile_image']
             }
           ],
           where: { status: 'active' },

@@ -22,8 +22,8 @@ const getAllAppointments = async (req, res) => {
     const offset = (page - 1) * limit;
     const whereClause = {};
 
-    // Role-based filtering
-    if (req.user.role === 'patient') {
+    // Role-based filtering (only if user is authenticated)
+    if (req.user && req.user.role === 'patient') {
       // Patients can only see their own appointments
       // First, find the patient record for this user
       const patient = await Patient.findOne({ where: { userId: req.user.id } });
@@ -33,8 +33,8 @@ const getAllAppointments = async (req, res) => {
           error: 'Patient profile not found'
         });
       }
-      whereClause.patientId = patient.id;
-    } else if (req.user.role === 'doctor') {
+      whereClause.patient_id = patient.id;
+    } else if (req.user && req.user.role === 'doctor') {
       // Doctors can only see their own appointments
       const doctor = await Doctor.findOne({ where: { userId: req.user.id } });
       if (!doctor) {
@@ -43,14 +43,14 @@ const getAllAppointments = async (req, res) => {
           error: 'Doctor profile not found'
         });
       }
-      whereClause.doctorId = doctor.id;
+      whereClause.doctor_id = doctor.id;
     }
-    // Admin can see all appointments (no additional filtering)
+    // Admin or unauthenticated users can see all appointments (no additional filtering)
 
     // Search functionality
     if (search) {
       whereClause[Op.or] = [
-        { appointmentId: { [Op.iLike]: `%${search}%` } },
+        { appointment_id: { [Op.iLike]: `%${search}%` } },
         { symptoms: { [Op.iLike]: `%${search}%` } },
         { diagnosis: { [Op.iLike]: `%${search}%` } }
       ];
@@ -60,24 +60,24 @@ const getAllAppointments = async (req, res) => {
       whereClause.status = status;
     }
 
-    if (patientId && req.user.role === 'admin') {
-      whereClause.patientId = patientId;
+    if (patientId && req.user && req.user.role === 'admin') {
+      whereClause.patient_id = patientId;
     }
 
-    if (doctorId && (req.user.role === 'admin' || req.user.role === 'doctor')) {
-      whereClause.doctorId = doctorId;
+    if (doctorId && req.user && (req.user.role === 'admin' || req.user.role === 'doctor')) {
+      whereClause.doctor_id = doctorId;
     }
 
     if (departmentId) {
-      whereClause.departmentId = departmentId;
+      whereClause.department_id = departmentId;
     }
 
     if (date) {
-      whereClause.appointmentDate = date;
+      whereClause.appointment_date = date;
     }
 
     if (appointmentType) {
-      whereClause.appointmentType = appointmentType;
+      whereClause.appointment_type = appointmentType;
     }
 
     // Simplified query without complex associations to avoid errors
@@ -85,7 +85,7 @@ const getAllAppointments = async (req, res) => {
       where: whereClause,
       limit: parseInt(limit),
       offset: parseInt(offset),
-      order: [['appointmentDate', 'DESC'], ['appointmentTime', 'ASC']]
+      order: [['appointment_date', 'DESC'], ['appointment_time', 'ASC']]
     });
 
     const totalPages = Math.ceil(count / limit);
@@ -175,6 +175,8 @@ const getAppointment = async (req, res) => {
 // @access  Private
 const createAppointment = async (req, res) => {
   try {
+    console.log('Received appointment data:', req.body);
+    
     const {
       patientId,
       doctorId,
@@ -189,6 +191,63 @@ const createAppointment = async (req, res) => {
       duration,
       consultationFee
     } = req.body;
+    
+    console.log('Extracted doctorId:', doctorId);
+    console.log('Extracted departmentId:', departmentId);
+    console.log('Extracted patientId:', patientId);
+
+    // Validate patientId exists or create patient record if user exists
+    let patient = await Patient.findByPk(patientId);
+    if (!patient) {
+      // Check if user exists
+      const user = await User.findByPk(patientId);
+      if (!user) {
+        return res.status(400).json({
+          success: false,
+          error: 'Invalid patient ID - user not found'
+        });
+      }
+      
+      // If user exists but no patient record, create one
+      if (user.role === 'patient') {
+        console.log(`Creating patient record for user ID ${patientId}`);
+        const generatedPatientId = `PAT-${Date.now()}-${user.id}`;
+        patient = await Patient.create({
+          user_id: user.id,
+          patient_id: generatedPatientId,
+          full_name: `${user.first_name} ${user.last_name}`,
+          date_of_birth: user.date_of_birth,
+          gender: user.gender || 'other',
+          blood_group: user.blood_group || null,
+          phone: user.phone,
+          address: user.address
+        });
+        console.log(`Patient record created with ID ${patient.id} and patientId ${generatedPatientId}`);
+      } else {
+        return res.status(400).json({
+          success: false,
+          error: 'Invalid patient ID - user is not a patient'
+        });
+      }
+    }
+
+    // Validate doctorId exists
+    const doctor = await Doctor.findByPk(doctorId);
+    if (!doctor) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid doctor ID - doctor not found'
+      });
+    }
+
+    // Validate departmentId exists
+    const department = await Department.findByPk(departmentId);
+    if (!department) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid department ID - department not found'
+      });
+    }
 
     // Generate appointment ID
     const appointmentId = `APT-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
@@ -196,9 +255,9 @@ const createAppointment = async (req, res) => {
     // Check for conflicts
     const conflictingAppointment = await Appointment.findOne({
       where: {
-        doctorId,
-        appointmentDate,
-        appointmentTime,
+        doctor_id: doctorId,
+      appointment_date: appointmentDate,
+      appointment_time: appointmentTime,
         status: {
           [Op.in]: ['scheduled', 'confirmed']
         }
@@ -214,19 +273,19 @@ const createAppointment = async (req, res) => {
 
     // Create appointment
     const appointment = await Appointment.create({
-      appointmentId,
-      patientId,
-      doctorId,
-      departmentId,
-      appointmentDate,
-      appointmentTime,
-      appointmentType,
-      patientType,
+      appointment_id: appointmentId,
+      patient_id: patient.id, // Use the patient record ID, not the user ID
+      doctor_id: doctorId,
+      department_id: departmentId,
+      appointment_date: appointmentDate,
+      appointment_time: appointmentTime,
+      appointment_type: appointmentType,
+      patient_type: patientType,
       priority,
       symptoms,
       notes,
       duration,
-      consultationFee
+      consultation_fee: consultationFee
     });
 
     // Fetch created appointment with associations
@@ -239,7 +298,7 @@ const createAppointment = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName', 'email', 'phone']
+              attributes: ['first_name', 'last_name', 'email', 'phone']
             }
           ]
         },
@@ -250,7 +309,7 @@ const createAppointment = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName', 'email', 'phone']
+              attributes: ['first_name', 'last_name', 'email', 'phone']
             }
           ]
         },
@@ -306,9 +365,9 @@ const updateAppointment = async (req, res) => {
     if (updateData.appointmentDate || updateData.appointmentTime) {
       const conflictingAppointment = await Appointment.findOne({
         where: {
-          doctorId: appointment.doctorId,
-          appointmentDate: updateData.appointmentDate || appointment.appointmentDate,
-          appointmentTime: updateData.appointmentTime || appointment.appointmentTime,
+          doctor_id: appointment.doctor_id,
+          appointment_date: updateData.appointmentDate || appointment.appointment_date,
+          appointment_time: updateData.appointmentTime || appointment.appointment_time,
           status: {
             [Op.in]: ['scheduled', 'confirmed']
           },
@@ -425,7 +484,7 @@ const getAppointmentStats = async (req, res) => {
       const dateStr = date.toISOString().split('T')[0];
       
       const count = await Appointment.count({
-        where: { appointmentDate: dateStr }
+        where: { appointment_date: dateStr }
       });
       
       last7Days.push({
@@ -480,16 +539,16 @@ const getAvailableSlots = async (req, res) => {
     // Get booked appointments for the date
     const bookedAppointments = await Appointment.findAll({
       where: {
-        doctorId,
-        appointmentDate: date,
+        doctor_id: doctorId,
+        appointment_date: date,
         status: {
           [Op.in]: ['scheduled', 'confirmed']
         }
       },
-      attributes: ['appointmentTime']
+      attributes: ['appointment_time']
     });
 
-    const bookedTimes = bookedAppointments.map(apt => apt.appointmentTime);
+    const bookedTimes = bookedAppointments.map(apt => apt.appointment_time);
 
     // Generate available time slots (assuming 30-minute intervals)
     const timeSlots = [];
@@ -714,9 +773,9 @@ const rescheduleAppointment = async (req, res) => {
     // Check if the new slot is available
     const conflictingAppointment = await Appointment.findOne({
       where: {
-        doctorId: appointment.doctorId,
-        appointmentDate: appointmentDate,
-        appointmentTime: appointmentTime,
+        doctor_id: appointment.doctor_id,
+        appointment_date: appointmentDate,
+        appointment_time: appointmentTime,
         status: ['scheduled', 'confirmed', 'in-progress'],
         id: { [Op.ne]: id }
       }
@@ -730,8 +789,8 @@ const rescheduleAppointment = async (req, res) => {
     }
 
     await appointment.update({
-      appointmentDate: appointmentDate,
-      appointmentTime: appointmentTime,
+      appointment_date: appointmentDate,
+      appointment_time: appointmentTime,
       status: 'scheduled' // Reset to scheduled status
     });
 
@@ -858,10 +917,10 @@ const getAppointmentsByDate = async (req, res) => {
     const { date } = req.params;
     const { doctorId = '', status = '' } = req.query;
 
-    const whereClause = { appointmentDate: date };
+    const whereClause = { appointment_date: date };
 
-    if (doctorId) {
-      whereClause.doctorId = doctorId;
+  if (doctorId) {
+    whereClause.doctor_id = doctorId;
     }
 
     if (status) {
@@ -878,7 +937,7 @@ const getAppointmentsByDate = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName', 'phone']
+              attributes: ['first_name', 'last_name', 'phone']
             }
           ]
         },
@@ -899,7 +958,7 @@ const getAppointmentsByDate = async (req, res) => {
           attributes: ['name']
         }
       ],
-      order: [['appointmentTime', 'ASC']]
+      order: [['appointment_time', 'ASC']]
     });
 
     res.status(200).json({
@@ -924,14 +983,14 @@ const getAppointmentsByDoctor = async (req, res) => {
     const { page = 1, limit = 10, status = '', date = '' } = req.query;
 
     const offset = (page - 1) * limit;
-    const whereClause = { doctorId: doctorId };
+    const whereClause = { doctor_id: doctorId };
 
     if (status) {
       whereClause.status = status;
     }
 
     if (date) {
-      whereClause.appointmentDate = date;
+      whereClause.appointment_date = date;
     }
 
     const { count, rows: appointments } = await Appointment.findAndCountAll({
@@ -949,7 +1008,7 @@ const getAppointmentsByDoctor = async (req, res) => {
           ]
         }
       ],
-      order: [['appointmentDate', 'DESC'], ['appointmentTime', 'DESC']],
+      order: [['appointment_date', 'DESC'], ['appointment_time', 'DESC']],
       limit: parseInt(limit),
       offset: parseInt(offset)
     });
@@ -984,14 +1043,14 @@ const getAppointmentsByPatient = async (req, res) => {
     const { page = 1, limit = 10, status = '', upcoming = '' } = req.query;
 
     const offset = (page - 1) * limit;
-    const whereClause = { patientId: patientId };
+    const whereClause = { patient_id: patientId };
 
     if (status) {
       whereClause.status = status;
     }
 
     if (upcoming === 'true') {
-      whereClause.appointmentDate = {
+      whereClause.appointment_date = {
         [Op.gte]: new Date().toISOString().split('T')[0]
       };
     }
@@ -1016,7 +1075,7 @@ const getAppointmentsByPatient = async (req, res) => {
           ]
         }
       ],
-      order: [['appointmentDate', 'DESC'], ['appointmentTime', 'DESC']],
+      order: [['appointment_date', 'DESC'], ['appointment_time', 'DESC']],
       limit: parseInt(limit),
       offset: parseInt(offset)
     });

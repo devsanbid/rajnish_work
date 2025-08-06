@@ -41,7 +41,7 @@ const getAllDoctors = async (req, res) => {
         {
           model: User,
           as: 'user',
-          attributes: ['firstName', 'lastName', 'email', 'phone', 'gender', 'profileImage']
+          attributes: ['first_name', 'last_name', 'email', 'phone', 'gender', 'profile_image']
         }
       ],
       limit: parseInt(limit),
@@ -192,7 +192,7 @@ const createDoctor = async (req, res) => {
         {
           model: User,
           as: 'user',
-          attributes: ['firstName', 'lastName', 'email', 'phone', 'gender']
+          attributes: ['first_name', 'last_name', 'email', 'phone', 'gender']
         },
         {
           model: Department,
@@ -241,7 +241,7 @@ const updateDoctor = async (req, res) => {
         {
           model: User,
           as: 'user',
-          attributes: ['firstName', 'lastName', 'email', 'phone', 'gender']
+          attributes: ['first_name', 'last_name', 'email', 'phone', 'gender']
         },
         {
           model: Department,
@@ -359,7 +359,7 @@ const getAvailableDoctors = async (req, res) => {
         {
           model: User,
           as: 'user',
-          attributes: ['firstName', 'lastName', 'email', 'phone']
+          attributes: ['first_name', 'last_name', 'email', 'phone']
         },
         {
           model: Department,
@@ -505,7 +505,7 @@ const updateDoctorProfile = async (req, res) => {
     const userData = {};
     const doctorData = {};
 
-    const userFields = ['firstName', 'lastName', 'email', 'phone', 'gender', 'dateOfBirth', 'address', 'city', 'state', 'zipCode'];
+    const userFields = ['first_name', 'last_name', 'email', 'phone', 'gender', 'date_of_birth', 'address', 'city', 'state', 'zip_code'];
 
     Object.keys(updateData).forEach(key => {
       if (userFields.includes(key)) {
@@ -597,7 +597,7 @@ const uploadDoctorImage = async (req, res) => {
 
     // Update user with new image path
     const imagePath = req.file.filename;
-    await doctor.user.update({ profileImage: imagePath });
+    await doctor.user.update({ profile_image: imagePath });
 
     res.status(200).json({
       status: 'success',
@@ -641,14 +641,14 @@ const getDoctorAppointments = async (req, res) => {
     }
 
     const offset = (page - 1) * limit;
-    const whereClause = { doctorId: id };
+    const whereClause = { doctor_id: id };
 
     if (status) {
       whereClause.status = status;
     }
 
     if (date) {
-      whereClause.appointmentDate = date;
+      whereClause.appointment_date = date;
     }
 
     const { count, rows: appointments } = await Appointment.findAndCountAll({
@@ -661,7 +661,7 @@ const getDoctorAppointments = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName', 'email', 'phone']
+              attributes: ['first_name', 'last_name', 'email', 'phone']
             }
           ]
         },
@@ -671,7 +671,7 @@ const getDoctorAppointments = async (req, res) => {
           attributes: ['name']
         }
       ],
-      order: [['appointmentDate', 'DESC'], ['appointmentTime', 'DESC']],
+      order: [['appointment_date', 'DESC'], ['appointment_time', 'DESC']],
       limit: parseInt(limit),
       offset: parseInt(offset)
     });
@@ -803,13 +803,13 @@ const getDoctorAvailability = async (req, res) => {
     if (date) {
       const appointments = await Appointment.findAll({
         where: {
-          doctorId: id,
-          appointmentDate: date,
+          doctor_id: id,
+      appointment_date: date,
           status: ['scheduled', 'confirmed', 'in-progress']
         },
-        attributes: ['appointmentTime']
+        attributes: ['appointment_time']
       });
-      bookedSlots = appointments.map(apt => apt.appointmentTime);
+      bookedSlots = appointments.map(apt => apt.appointment_time);
     }
 
     res.status(200).json({
@@ -891,7 +891,7 @@ const getDoctorReviews = async (req, res) => {
     const offset = (page - 1) * limit;
 
     const { count, rows: reviews } = await Review.findAndCountAll({
-      where: { doctorId: id },
+      where: { doctor_id: id },
       include: [
         {
           model: Patient,
@@ -900,7 +900,7 @@ const getDoctorReviews = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName']
+              attributes: ['first_name', 'last_name']
             }
           ]
         }
@@ -949,11 +949,11 @@ const searchDoctors = async (req, res) => {
       {
         model: User,
         as: 'user',
-        attributes: ['firstName', 'lastName', 'email', 'phone', 'profileImage'],
+        attributes: ['first_name', 'last_name', 'email', 'phone', 'profile_image'],
         where: q ? {
           [Op.or]: [
-            { firstName: { [Op.iLike]: `%${q}%` } },
-            { lastName: { [Op.iLike]: `%${q}%` } }
+            { first_name: { [Op.iLike]: `%${q}%` } },
+            { last_name: { [Op.iLike]: `%${q}%` } }
           ]
         } : {}
       },
@@ -1014,7 +1014,7 @@ const getDoctorsByDepartment = async (req, res) => {
         {
           model: User,
           as: 'user',
-          attributes: ['firstName', 'lastName', 'profileImage']
+          attributes: ['first_name', 'last_name', 'profile_image']
         },
         {
           model: Department,

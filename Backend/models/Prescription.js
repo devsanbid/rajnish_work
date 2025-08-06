@@ -7,7 +7,7 @@ const Prescription = sequelize.define('Prescription', {
     primaryKey: true,
     autoIncrement: true
   },
-  prescriptionId: {
+  prescription_id: {
     type: DataTypes.STRING,
     allowNull: false,
     unique: true,
@@ -15,7 +15,7 @@ const Prescription = sequelize.define('Prescription', {
       notEmpty: true
     }
   },
-  patientId: {
+  patient_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
@@ -23,7 +23,7 @@ const Prescription = sequelize.define('Prescription', {
       key: 'id'
     }
   },
-  doctorId: {
+  doctor_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
@@ -31,7 +31,7 @@ const Prescription = sequelize.define('Prescription', {
       key: 'id'
     }
   },
-  appointmentId: {
+  appointment_id: {
     type: DataTypes.INTEGER,
     allowNull: true,
     references: {
@@ -88,7 +88,7 @@ const Prescription = sequelize.define('Prescription', {
       max: 10
     }
   },
-  refillDate: {
+  refill_date: {
     type: DataTypes.DATEONLY,
     allowNull: true
   },
@@ -97,12 +97,12 @@ const Prescription = sequelize.define('Prescription', {
     allowNull: false,
     defaultValue: 'active'
   },
-  prescribedDate: {
+  prescribed_date: {
     type: DataTypes.DATEONLY,
     allowNull: false,
     defaultValue: DataTypes.NOW
   },
-  expiryDate: {
+  expiry_date: {
     type: DataTypes.DATEONLY,
     allowNull: true
   },
@@ -120,51 +120,51 @@ const Prescription = sequelize.define('Prescription', {
     allowNull: true,
     defaultValue: []
   },
-  sideEffects: {
+  side_effects: {
     type: DataTypes.JSON,
     allowNull: true,
     defaultValue: []
   },
-  labTests: {
+  lab_tests: {
     type: DataTypes.JSON,
     allowNull: true,
     defaultValue: []
   },
-  followUpDate: {
+  follow_up_date: {
     type: DataTypes.DATEONLY,
     allowNull: true
   },
-  followUpNotes: {
+  follow_up_notes: {
     type: DataTypes.TEXT,
     allowNull: true
   },
-  isUrgent: {
+  is_urgent: {
     type: DataTypes.BOOLEAN,
     defaultValue: false
   },
-  isControlled: {
+  is_controlled: {
     type: DataTypes.BOOLEAN,
     defaultValue: false
   },
-  requiresMonitoring: {
+  requires_monitoring: {
     type: DataTypes.BOOLEAN,
     defaultValue: false
   },
-  monitoringInstructions: {
+  monitoring_instructions: {
     type: DataTypes.TEXT,
     allowNull: true
   },
-  dietRestrictions: {
+  diet_restrictions: {
     type: DataTypes.JSON,
     allowNull: true,
     defaultValue: []
   },
-  lifestyleChanges: {
+  lifestyle_changes: {
     type: DataTypes.JSON,
     allowNull: true,
     defaultValue: []
   },
-  alternativeMedications: {
+  alternative_medications: {
     type: DataTypes.JSON,
     allowNull: true,
     defaultValue: []
@@ -174,7 +174,7 @@ const Prescription = sequelize.define('Prescription', {
     allowNull: true,
     defaultValue: 0.00
   },
-  insuranceCoverage: {
+  insurance_coverage: {
     type: DataTypes.DECIMAL(5, 2),
     allowNull: true,
     defaultValue: 0.00,
@@ -183,20 +183,20 @@ const Prescription = sequelize.define('Prescription', {
       max: 100
     }
   },
-  patientCost: {
+  patient_cost: {
     type: DataTypes.DECIMAL(10, 2),
     allowNull: true,
     defaultValue: 0.00
   },
-  dispensedAt: {
+  dispensed_at: {
     type: DataTypes.DATE,
     allowNull: true
   },
-  dispensedBy: {
+  dispensed_by: {
     type: DataTypes.STRING,
     allowNull: true
   },
-  pharmacyNotes: {
+  pharmacy_notes: {
     type: DataTypes.TEXT,
     allowNull: true
   }

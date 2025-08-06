@@ -7,7 +7,7 @@ const Patient = sequelize.define('Patient', {
     primaryKey: true,
     autoIncrement: true
   },
-  userId: {
+  user_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
@@ -15,11 +15,16 @@ const Patient = sequelize.define('Patient', {
       key: 'id'
     }
   },
-  fullName: {
+  patient_id: {
+    type: DataTypes.STRING,
+    allowNull: true,
+    unique: true
+  },
+  full_name: {
     type: DataTypes.STRING,
     allowNull: false
   },
-  dateOfBirth: {
+  date_of_birth: {
     type: DataTypes.DATEONLY,
     allowNull: false
   },
@@ -27,7 +32,7 @@ const Patient = sequelize.define('Patient', {
     type: DataTypes.ENUM('male', 'female', 'other'),
     allowNull: false
   },
-  bloodGroup: {
+  blood_group: {
     type: DataTypes.STRING,
     allowNull: true
   },

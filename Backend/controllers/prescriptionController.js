@@ -58,11 +58,11 @@ const getAllPrescriptions = async (req, res) => {
     }
 
     if (patientId && req.user.role === 'admin') {
-      whereClause.patientId = patientId;
+      whereClause.patient_id = patientId;
     }
 
     if (doctorId && (req.user.role === 'admin' || req.user.role === 'doctor')) {
-      whereClause.doctorId = doctorId;
+      whereClause.doctor_id = doctorId;
     }
 
     if (isUrgent !== '') {
@@ -236,7 +236,7 @@ const createPrescription = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName', 'email', 'phone']
+              attributes: ['first_name', 'last_name', 'email', 'phone']
             }
           ]
         },
@@ -247,7 +247,7 @@ const createPrescription = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName', 'email', 'phone']
+              attributes: ['first_name', 'last_name', 'email', 'phone']
             }
           ]
         }
@@ -259,7 +259,7 @@ const createPrescription = async (req, res) => {
       id: createdPrescription.id,
       patientId: createdPrescription.patientId,
       doctorId: createdPrescription.doctorId,
-      doctorName: createdPrescription.doctor?.user?.firstName + ' ' + createdPrescription.doctor?.user?.lastName,
+      doctorName: createdPrescription.doctor?.user?.first_name + ' ' + createdPrescription.doctor?.user?.last_name,
       medications: createdPrescription.medications
     });
 
@@ -306,7 +306,7 @@ const updatePrescription = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName', 'email', 'phone']
+              attributes: ['first_name', 'last_name', 'email', 'phone']
             }
           ]
         },
@@ -317,7 +317,7 @@ const updatePrescription = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName', 'email', 'phone']
+              attributes: ['first_name', 'last_name', 'email', 'phone']
             }
           ]
         }
@@ -420,7 +420,7 @@ const getPrescriptionById = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName']
+              attributes: ['first_name', 'last_name']
             }
           ]
         },
@@ -431,7 +431,7 @@ const getPrescriptionById = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName']
+              attributes: ['first_name', 'last_name']
             }
           ]
         }
@@ -469,7 +469,7 @@ const getPrescriptionsByPatient = async (req, res) => {
     const offset = (page - 1) * limit;
 
     const { count, rows: prescriptions } = await Prescription.findAndCountAll({
-      where: { patientId: patientId },
+      where: { patient_id: patientId },
       include: [
         {
           model: Doctor,
@@ -478,7 +478,7 @@ const getPrescriptionsByPatient = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName']
+              attributes: ['first_name', 'last_name']
             }
           ]
         }
@@ -520,7 +520,7 @@ const getPrescriptionsByDoctor = async (req, res) => {
     const offset = (page - 1) * limit;
 
     const { count, rows: prescriptions } = await Prescription.findAndCountAll({
-      where: { doctorId: doctorId },
+      where: { doctor_id: doctorId },
       include: [
         {
           model: Patient,
@@ -529,7 +529,7 @@ const getPrescriptionsByDoctor = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName']
+              attributes: ['first_name', 'last_name']
             }
           ]
         }
@@ -592,7 +592,7 @@ const searchPrescriptions = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName']
+              attributes: ['first_name', 'last_name']
             }
           ]
         },
@@ -603,7 +603,7 @@ const searchPrescriptions = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName']
+              attributes: ['first_name', 'last_name']
             }
           ]
         }
@@ -651,7 +651,7 @@ const purchasePrescription = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName', 'email', 'phone']
+              attributes: ['first_name', 'last_name', 'email', 'phone']
             }
           ]
         },
@@ -662,7 +662,7 @@ const purchasePrescription = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName', 'email', 'phone']
+              attributes: ['first_name', 'last_name', 'email', 'phone']
             }
           ]
         }
@@ -746,7 +746,7 @@ const purchasePrescription = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName', 'email', 'phone']
+              attributes: ['first_name', 'last_name', 'email', 'phone']
             }
           ]
         },
@@ -757,7 +757,7 @@ const purchasePrescription = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName', 'email', 'phone']
+              attributes: ['first_name', 'last_name', 'email', 'phone']
             }
           ]
         }

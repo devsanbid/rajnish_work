@@ -8,11 +8,11 @@ module.exports = {
         primaryKey: true,
         autoIncrement: true
       },
-      firstName: {
+      first_name: {
         type: Sequelize.STRING,
         allowNull: false
       },
-      lastName: {
+      last_name: {
         type: Sequelize.STRING,
         allowNull: false
       },
@@ -38,7 +38,7 @@ module.exports = {
         type: Sequelize.ENUM('male', 'female', 'other'),
         allowNull: true
       },
-      dateOfBirth: {
+      date_of_birth: {
         type: Sequelize.DATEONLY,
         allowNull: true
       },
@@ -54,40 +54,40 @@ module.exports = {
         type: Sequelize.STRING,
         allowNull: true
       },
-      zipCode: {
+      zip_code: {
         type: Sequelize.STRING,
         allowNull: true
       },
-      profileImage: {
+      profile_image: {
         type: Sequelize.STRING,
         allowNull: true
       },
-      isActive: {
+      is_active: {
         type: Sequelize.BOOLEAN,
         defaultValue: true
       },
-      isEmailVerified: {
+      is_email_verified: {
         type: Sequelize.BOOLEAN,
         defaultValue: false
       },
-      lastLoginAt: {
+      last_login_at: {
         type: Sequelize.DATE,
         allowNull: true
       },
-      passwordResetToken: {
+      password_reset_token: {
         type: Sequelize.STRING,
         allowNull: true
       },
-      passwordResetExpires: {
+      password_reset_expires: {
         type: Sequelize.DATE,
         allowNull: true
       },
-      createdAt: {
+      created_at: {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.fn('NOW')
       },
-      updatedAt: {
+      updated_at: {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.fn('NOW')

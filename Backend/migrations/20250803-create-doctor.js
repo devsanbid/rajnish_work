@@ -2,31 +2,29 @@
 
 module.exports = {
   up: async (queryInterface, Sequelize) => {
-    await queryInterface.createTable('patients', {
+    await queryInterface.createTable('doctors', {
       id: {
         type: Sequelize.INTEGER,
         autoIncrement: true,
         primaryKey: true,
       },
-      userId: {
+      user_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
         references: { model: 'users', key: 'id' },
         onDelete: 'CASCADE',
       },
-      fullName: {
+      department_id: {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        references: { model: 'departments', key: 'id' },
+        onDelete: 'SET NULL',
+      },
+      full_name: {
         type: Sequelize.STRING,
         allowNull: false,
       },
-      dateOfBirth: {
-        type: Sequelize.DATEONLY,
-        allowNull: false,
-      },
-      gender: {
-        type: Sequelize.ENUM('male', 'female', 'other'),
-        allowNull: false,
-      },
-      bloodGroup: {
+      specialization: {
         type: Sequelize.STRING,
         allowNull: true,
       },
@@ -34,16 +32,24 @@ module.exports = {
         type: Sequelize.STRING,
         allowNull: true,
       },
-      address: {
+      email: {
+        type: Sequelize.STRING,
+        allowNull: true,
+      },
+      qualifications: {
         type: Sequelize.TEXT,
         allowNull: true,
       },
-      createdAt: {
+      experience_years: {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+      },
+      created_at: {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.fn('NOW'),
       },
-      updatedAt: {
+      updated_at: {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.fn('NOW'),
@@ -51,6 +57,6 @@ module.exports = {
     });
   },
   down: async (queryInterface) => {
-    await queryInterface.dropTable('patients');
+    await queryInterface.dropTable('doctors');
   },
 };

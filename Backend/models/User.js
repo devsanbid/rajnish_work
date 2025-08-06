@@ -8,7 +8,7 @@ const User = sequelize.define('User', {
     primaryKey: true,
     autoIncrement: true
   },
-  firstName: {
+  first_name: {
     type: DataTypes.STRING,
     allowNull: false,
     validate: {
@@ -16,7 +16,7 @@ const User = sequelize.define('User', {
       len: [2, 50]
     }
   },
-  lastName: {
+  last_name: {
     type: DataTypes.STRING,
     allowNull: false,
     validate: {
@@ -57,7 +57,7 @@ const User = sequelize.define('User', {
     type: DataTypes.ENUM('male', 'female', 'other'),
     allowNull: true
   },
-  dateOfBirth: {
+  date_of_birth: {
     type: DataTypes.DATEONLY,
     allowNull: true
   },
@@ -73,7 +73,7 @@ const User = sequelize.define('User', {
     type: DataTypes.STRING,
     allowNull: true
   },
-  zipCode: {
+  zip_code: {
     type: DataTypes.STRING,
     allowNull: true
   },
@@ -146,27 +146,27 @@ const User = sequelize.define('User', {
   },
   */
 
-  profileImage: {
+  profile_image: {
     type: DataTypes.STRING,
     allowNull: true
   },
-  isActive: {
+  is_active: {
     type: DataTypes.BOOLEAN,
     defaultValue: true
   },
-  isEmailVerified: {
+  is_email_verified: {
     type: DataTypes.BOOLEAN,
     defaultValue: false
   },
-  lastLoginAt: {
+  last_login_at: {
     type: DataTypes.DATE,
     allowNull: true
   },
-  passwordResetToken: {
+  password_reset_token: {
     type: DataTypes.STRING,
     allowNull: true
   },
-  passwordResetExpires: {
+  password_reset_expires: {
     type: DataTypes.DATE,
     allowNull: true
   }

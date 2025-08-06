@@ -31,7 +31,7 @@ const getAllInvoices = async (req, res) => {
           error: 'Patient profile not found'
         });
       }
-      whereClause.patientId = patient.id;
+      whereClause.patient_id = patient.id;
     } else if (req.user.role === 'doctor') {
       // Doctors can only see their own invoices
       const doctor = await Doctor.findOne({ where: { userId: req.user.id } });
@@ -62,11 +62,11 @@ const getAllInvoices = async (req, res) => {
     }
 
     if (patientId && req.user.role === 'admin') {
-      whereClause.patientId = patientId;
+      whereClause.patient_id = patientId;
     }
 
     if (doctorId && (req.user.role === 'admin' || req.user.role === 'doctor')) {
-      whereClause.doctorId = doctorId;
+      whereClause.doctor_id = doctorId;
     }
 
     if (date) {
@@ -236,7 +236,7 @@ const createInvoice = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName', 'email', 'phone']
+              attributes: ['first_name', 'last_name', 'email', 'phone']
             }
           ]
         },
@@ -247,7 +247,7 @@ const createInvoice = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName', 'email', 'phone']
+              attributes: ['first_name', 'last_name', 'email', 'phone']
             }
           ]
         }
@@ -297,7 +297,7 @@ const updateInvoice = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName', 'email', 'phone']
+              attributes: ['first_name', 'last_name', 'email', 'phone']
             }
           ]
         },
@@ -308,7 +308,7 @@ const updateInvoice = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName', 'email', 'phone']
+              attributes: ['first_name', 'last_name', 'email', 'phone']
             }
           ]
         }
@@ -471,7 +471,7 @@ const processPayment = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName', 'email', 'phone']
+              attributes: ['first_name', 'last_name', 'email', 'phone']
             }
           ]
         },
@@ -482,7 +482,7 @@ const processPayment = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName', 'email', 'phone']
+              attributes: ['first_name', 'last_name', 'email', 'phone']
             }
           ]
         }
@@ -552,7 +552,7 @@ const getPaymentHistory = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName']
+              attributes: ['first_name', 'last_name']
             }
           ]
         }

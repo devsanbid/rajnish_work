@@ -1,0 +1,26 @@
+{
+  "development": {
+    "username": "postgres",
+    "password": "33533",
+    "database": "hospital",
+    "host": "localhost",
+    "port": 5432,
+    "dialect": "postgres"
+  },
+  "test": {
+    "username": "postgres",
+    "password": "33533",
+    "database": "hospital_test",
+    "host": "localhost",
+    "port": 5432,
+    "dialect": "postgres"
+  },
+  "production": {
+    "username": "postgres",
+    "password": "33533",
+    "database": "hospital_production",
+    "host": "localhost",
+    "port": 5432,
+    "dialect": "postgres"
+  }
+}

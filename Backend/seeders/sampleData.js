@@ -5,27 +5,35 @@ const seedSampleData = async () => {
   try {
     console.log('🌱 Starting database seeding...');
 
+    // Clear existing data to prevent duplicate key violations
+    await Appointment.destroy({ where: {} });
+    await Doctor.destroy({ where: {} });
+    await Patient.destroy({ where: {} });
+    await User.destroy({ where: {} });
+    await Department.destroy({ where: {} });
+    console.log('🗑️ Cleared existing data');
+
     // No sample departments - departments will be created through admin panel
 
     // Create sample admin user
     const hashedPassword = await bcrypt.hash('admin123', 12);
     const adminUser = await User.create({
-      firstName: 'Hospital',
-      lastName: 'Administrator',
+      first_name: 'Hospital',
+      last_name: 'Administrator',
       email: 'admin@hospital.com',
       password: hashedPassword,
       phone: '+1-555-0001',
       role: 'admin',
       gender: 'other',
-      dateOfBirth: '1980-01-01',
+      date_of_birth: '1980-01-01',
       address: '123 Hospital Street',
       city: 'Medical City',
       state: 'Healthcare State',
-      zipCode: '12345',
+      zip_code: '12345',
       country: 'USA',
       nationality: 'American',
-      isActive: true,
-      isVerified: true
+      is_active: true,
+      is_verified: true
     });
 
     console.log('✅ Admin user created successfully');
@@ -33,58 +41,58 @@ const seedSampleData = async () => {
     // Create sample doctor users
     const doctorUsers = await User.bulkCreate([
       {
-        firstName: 'Dr. Sarah',
-        lastName: 'Johnson',
+        first_name: 'Dr. Sarah',
+        last_name: 'Johnson',
         email: 'sarah.johnson@hospital.com',
         password: await bcrypt.hash('doctor123', 12),
         phone: '+1-555-1001',
         role: 'doctor',
         gender: 'female',
-        dateOfBirth: '1975-03-15',
+        date_of_birth: '1975-03-15',
         address: '456 Medical Avenue',
         city: 'Medical City',
         state: 'Healthcare State',
-        zipCode: '12345',
+        zip_code: '12345',
         country: 'USA',
         nationality: 'American',
-        isActive: true,
-        isVerified: true
+        is_active: true,
+        is_verified: true
       },
       {
-        firstName: 'Dr. Michael',
-        lastName: 'Chen',
+        first_name: 'Dr. Michael',
+        last_name: 'Chen',
         email: 'michael.chen@hospital.com',
         password: await bcrypt.hash('doctor123', 12),
         phone: '+1-555-1002',
         role: 'doctor',
         gender: 'male',
-        dateOfBirth: '1978-07-22',
+        date_of_birth: '1978-07-22',
         address: '789 Health Boulevard',
         city: 'Medical City',
         state: 'Healthcare State',
-        zipCode: '12345',
+        zip_code: '12345',
         country: 'USA',
         nationality: 'American',
-        isActive: true,
-        isVerified: true
+        is_active: true,
+        is_verified: true
       },
       {
-        firstName: 'Dr. Emily',
-        lastName: 'Rodriguez',
+        first_name: 'Dr. Emily',
+        last_name: 'Rodriguez',
         email: 'emily.rodriguez@hospital.com',
         password: await bcrypt.hash('doctor123', 12),
         phone: '+1-555-1003',
         role: 'doctor',
         gender: 'female',
-        dateOfBirth: '1982-11-08',
+        date_of_birth: '1982-11-08',
         address: '321 Care Street',
         city: 'Medical City',
         state: 'Healthcare State',
-        zipCode: '12345',
+        zip_code: '12345',
         country: 'USA',
         nationality: 'American',
-        isActive: true,
-        isVerified: true
+        is_active: true,
+        is_verified: true
       }
     ]);
 
@@ -111,31 +119,31 @@ const seedSampleData = async () => {
     // Create sample doctors
     const doctors = await Doctor.bulkCreate([
       {
-        userId: doctorUsers[0].id,
-        fullName: 'Dr. Sarah Johnson',
-        specialization: 'Cardiology',
-        phone: '+1-555-1001',
-        email: 'sarah.johnson@hospital.com',
+        user_id: doctorUsers[0].id,
+        doctor_id: 'DOC001',
+        department_id: departments[0].id,
+        license_number: 'LIC001',
+        specialty: 'Cardiology',
         qualifications: 'MD - Harvard Medical School, Fellowship in Interventional Cardiology',
-        experienceYears: 10
+        experience: 10
       },
       {
-        userId: doctorUsers[1].id,
-        fullName: 'Dr. Michael Chen',
-        specialization: 'Neurology',
-        phone: '+1-555-1002',
-        email: 'michael.chen@hospital.com',
+        user_id: doctorUsers[1].id,
+        doctor_id: 'DOC002',
+        department_id: departments[1].id,
+        license_number: 'LIC002',
+        specialty: 'Neurology',
         qualifications: 'MD - Johns Hopkins, Residency in Neurology',
-        experienceYears: 8
+        experience: 8
       },
       {
-        userId: doctorUsers[2].id,
-        fullName: 'Dr. Emily Rodriguez',
-        specialization: 'Pediatrics',
-        phone: '+1-555-1003',
-        email: 'emily.rodriguez@hospital.com',
+        user_id: doctorUsers[2].id,
+        doctor_id: 'DOC003',
+        department_id: departments[2].id,
+        license_number: 'LIC003',
+        specialty: 'Pediatrics',
         qualifications: 'MD - Stanford Medical School, Board Certified Pediatrician',
-        experienceYears: 12
+        experience: 12
       }
     ]);
 
@@ -144,40 +152,40 @@ const seedSampleData = async () => {
     // Create sample patient users
     const patientUsers = await User.bulkCreate([
       {
-        firstName: 'John',
-        lastName: 'Smith',
+        first_name: 'John',
+        last_name: 'Smith',
         email: 'john.smith@email.com',
         password: await bcrypt.hash('patient123', 12),
         phone: '+1-555-2001',
         role: 'patient',
         gender: 'male',
-        dateOfBirth: '1985-05-15',
+        date_of_birth: '1985-05-15',
         address: '123 Patient Street',
         city: 'Patient City',
         state: 'Patient State',
-        zipCode: '54321',
+        zip_code: '54321',
         country: 'USA',
         nationality: 'American',
-        isActive: true,
-        isVerified: true
+        is_active: true,
+        is_verified: true
       },
       {
-        firstName: 'Jane',
-        lastName: 'Doe',
+        first_name: 'Jane',
+        last_name: 'Doe',
         email: 'jane.doe@email.com',
         password: await bcrypt.hash('patient123', 12),
         phone: '+1-555-2002',
         role: 'patient',
         gender: 'female',
-        dateOfBirth: '1990-08-22',
+        date_of_birth: '1990-08-22',
         address: '456 Patient Avenue',
         city: 'Patient City',
         state: 'Patient State',
-        zipCode: '54321',
+        zip_code: '54321',
         country: 'USA',
         nationality: 'American',
-        isActive: true,
-        isVerified: true
+        is_active: true,
+        is_verified: true
       }
     ]);
 
@@ -186,20 +194,20 @@ const seedSampleData = async () => {
     // Create sample patients
     const patients = await Patient.bulkCreate([
       {
-        userId: patientUsers[0].id,
-        fullName: 'John Smith',
-        dateOfBirth: '1985-05-15',
+        user_id: patientUsers[0].id,
+        full_name: 'John Smith',
+        date_of_birth: '1985-05-15',
         gender: 'male',
-        bloodGroup: 'O+',
+        blood_group: 'O+',
         phone: '+1-555-2001',
         address: '123 Patient Street, Patient City, Patient State 54321'
       },
       {
-        userId: patientUsers[1].id,
-        fullName: 'Jane Doe',
-        dateOfBirth: '1990-08-22',
+        user_id: patientUsers[1].id,
+        full_name: 'Jane Doe',
+        date_of_birth: '1990-08-22',
         gender: 'female',
-        bloodGroup: 'A+',
+        blood_group: 'A+',
         phone: '+1-555-2002',
         address: '456 Patient Avenue, Patient City, Patient State 54321'
       }
@@ -210,52 +218,52 @@ const seedSampleData = async () => {
     // Create sample appointments
     const appointments = await Appointment.bulkCreate([
       {
-        appointmentId: 'APT001',
-        patientId: patients[0].id,
-        doctorId: doctors[0].id,
-        departmentId: departments[0].id,
-        appointmentDate: '2024-02-15',
-        appointmentTime: '10:00:00',
-        appointmentType: 'consultation',
-        patientType: 'existing',
+        appointment_id: 'APT001',
+        patient_id: patients[0].id,
+        doctor_id: doctors[0].id,
+        department_id: departments[0].id,
+        appointment_date: '2024-02-15',
+        appointment_time: '10:00:00',
+        appointment_type: 'consultation',
+        patient_type: 'existing',
         priority: 'normal',
         status: 'scheduled',
         symptoms: 'Chest pain and shortness of breath',
         duration: 30,
-        consultationFee: 200.00,
-        paymentStatus: 'pending'
+        consultation_fee: 200.00,
+        payment_status: 'pending'
       },
       {
-        appointmentId: 'APT002',
-        patientId: patients[1].id,
-        doctorId: doctors[1].id,
-        departmentId: departments[1].id,
-        appointmentDate: '2024-02-16',
-        appointmentTime: '14:30:00',
-        appointmentType: 'follow-up',
-        patientType: 'existing',
+        appointment_id: 'APT002',
+        patient_id: patients[1].id,
+        doctor_id: doctors[1].id,
+        department_id: departments[1].id,
+        appointment_date: '2024-02-16',
+        appointment_time: '14:30:00',
+        appointment_type: 'follow-up',
+        patient_type: 'existing',
         priority: 'normal',
         status: 'scheduled',
         symptoms: 'Headaches and dizziness',
         duration: 30,
-        consultationFee: 180.00,
-        paymentStatus: 'pending'
+        consultation_fee: 180.00,
+        payment_status: 'pending'
       },
       {
-        appointmentId: 'APT003',
-        patientId: patients[0].id,
-        doctorId: doctors[2].id,
-        departmentId: departments[2].id,
-        appointmentDate: '2024-02-17',
-        appointmentTime: '09:00:00',
-        appointmentType: 'routine',
-        patientType: 'existing',
+        appointment_id: 'APT003',
+        patient_id: patients[0].id,
+        doctor_id: doctors[2].id,
+        department_id: departments[2].id,
+        appointment_date: '2024-02-17',
+        appointment_time: '09:00:00',
+        appointment_type: 'routine',
+        patient_type: 'existing',
         priority: 'low',
         status: 'scheduled',
         symptoms: 'Regular checkup for child',
         duration: 45,
-        consultationFee: 150.00,
-        paymentStatus: 'pending'
+        consultation_fee: 150.00,
+        payment_status: 'pending'
       }
     ]);
 
