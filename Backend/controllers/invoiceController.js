@@ -8,16 +8,16 @@ const getAllInvoices = async (req, res) => {
       limit = 10,
       search = '',
       payment_status = '',
-      patient_id = '',
-      doctor_id = ''
+      patientId = '',
+      doctorId = ''
     } = req.query;
 
     const offset = (page - 1) * limit;
     const whereClause = {};
 
     if (payment_status) whereClause.payment_status = payment_status;
-    if (patient_id) whereClause.patient_id = patient_id;
-    if (doctor_id) whereClause.doctor_id = doctor_id;
+    if (patientId) whereClause.patientId = patientId;
+    if (doctorId) whereClause.doctorId = doctorId;
 
     if (search) {
       whereClause[Op.or] = [
@@ -114,8 +114,8 @@ const getInvoice = async (req, res) => {
 const createInvoice = async (req, res) => {
   try {
     const {
-      patient_id,
-      doctor_id,
+      patientId,
+      doctorId,
       appointment_id,
       total_amount,
       description,
@@ -124,8 +124,8 @@ const createInvoice = async (req, res) => {
       discount_amount
     } = req.body;
 
-    const patient = await User.findOne({ where: { id: patient_id, role: 'patient' } });
-    const doctor = await User.findOne({ where: { id: doctor_id, role: 'doctor' } });
+    const patient = await User.findOne({ where: { id: patientId, role: 'patient' } });
+    const doctor = await User.findOne({ where: { id: doctorId, role: 'doctor' } });
 
     if (!patient || !doctor) {
       return res.status(400).json({
@@ -150,8 +150,8 @@ const createInvoice = async (req, res) => {
 
     const invoice = await Invoice.create({
       invoice_number: invoiceNumber,
-      patient_id,
-      doctor_id,
+      patientId,
+      doctorId,
       appointment_id,
       total_amount: finalAmount,
       due_amount: finalAmount,

@@ -182,9 +182,53 @@ const updateProfile = async (req, res) => {
   }
 };
 
+const getUsersByRole = async (req, res) => {
+  try {
+    const { role } = req.query;
+    const { page = 1, limit = 10 } = req.query;
+
+    if (!role) {
+      return res.status(400).json({
+        success: false,
+        error: 'Role parameter is required'
+      });
+    }
+
+    const offset = (page - 1) * limit;
+
+    const { count, rows: users } = await User.findAndCountAll({
+      where: { role },
+      attributes: { exclude: ['password', 'passwordResetToken', 'passwordResetExpires'] },
+      order: [['createdAt', 'DESC']],
+      limit: parseInt(limit),
+      offset: parseInt(offset)
+    });
+
+    res.json({
+      success: true,
+      data: {
+        users,
+        pagination: {
+          currentPage: parseInt(page),
+          totalPages: Math.ceil(count / limit),
+          totalItems: count,
+          itemsPerPage: parseInt(limit)
+        }
+      }
+    });
+  } catch (error) {
+    console.error('Get users by role error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Error getting users by role'
+    });
+  }
+};
+
 module.exports = {
   register,
   login,
   getProfile,
-  updateProfile
+  updateProfile,
+  getUsersByRole
 };

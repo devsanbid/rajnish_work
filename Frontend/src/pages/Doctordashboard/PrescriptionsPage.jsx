@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { patientsAPI, prescriptionsAPI } from '../../services/api';
+import { patientsAPI, prescriptionsAPI, doctorsAPI } from '../../services/api';
 
 const PrescriptionPage = () => {
   const navigate = useNavigate();
@@ -42,13 +42,34 @@ const PrescriptionPage = () => {
     { name: 'Furosemide', category: 'Diuretic' }
   ];
 
-  // Fetch patients
+  // Get doctor info from localStorage/sessionStorage
+  const getDoctorInfo = () => {
+    try {
+      const storedUser = localStorage.getItem('hospitalUser') || sessionStorage.getItem('hospitalUser');
+      if (storedUser) {
+        const userData = JSON.parse(storedUser);
+        return {
+          id: userData.id,
+          name: `${userData.firstName} ${userData.lastName}`,
+          firstName: userData.firstName,
+          lastName: userData.lastName,
+          email: userData.email,
+          role: userData.role
+        };
+      }
+    } catch (error) {
+      console.error('Error getting doctor info:', error);
+    }
+    return null;
+  };
+
+  // Fetch patients who have appointments with this doctor
   const fetchPatients = async () => {
     setLoadingPatients(true);
     try {
-      const response = await patientsAPI.getAll();
+      const response = await doctorsAPI.getPatients();
       if (response.success) {
-        setPatients(response.data.patients || []);
+        setPatients(response.data.users || []);
       }
     } catch (error) {
       console.error('Error fetching patients:', error);
@@ -57,12 +78,18 @@ const PrescriptionPage = () => {
     }
   };
 
-  // Load prescriptions
+  // Load prescriptions for current doctor
   useEffect(() => {
     const loadPrescriptions = async () => {
       setLoading(true);
       try {
-        const response = await prescriptionsAPI.getAll();
+        const doctorInfo = getDoctorInfo();
+        if (!doctorInfo) {
+          console.error('No doctor info found');
+          return;
+        }
+
+        const response = await prescriptionsAPI.getByDoctor(doctorInfo.id);
         if (response.success) {
           setPrescriptions(response.data.prescriptions || []);
           setFilteredPrescriptions(response.data.prescriptions || []);

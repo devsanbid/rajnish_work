@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { doctorsAPI } from '../../services/api';
+import { patientsAPI } from '../../services/api';
 
 const PatientsPage = () => {
   const navigate = useNavigate();
@@ -13,11 +13,11 @@ const PatientsPage = () => {
     const loadPatients = async () => {
       try {
         setLoading(true);
-        const response = await doctorsAPI.getPatients();
-        if (response.status === 'success') {
-          setPatients(response.data.patients || []);
+        const response = await patientsAPI.getAll();
+        if (response.success && response.data) {
+          setPatients(response.data.users || []);
         } else {
-          console.error('Failed to load patients:', response.message);
+          console.error('Failed to load patients:', response.error);
           setPatients([]);
         }
       } catch (error) {

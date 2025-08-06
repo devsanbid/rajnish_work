@@ -187,7 +187,7 @@ export const doctorsAPI = {
   },
 
   getPatients: async () => {
-    return apiRequest('/doctor/patients');
+    return apiRequest('/auth/users?role=patient');
   }
 };
 
@@ -245,6 +245,11 @@ export const appointmentsAPI = {
 
   getAvailableSlots: async (doctorId, date) => {
     return apiRequest(`/appointments/available-slots/${doctorId}/${date}`);
+  },
+
+  getByDoctor: async (doctorId, params = {}) => {
+    const queryString = new URLSearchParams(params).toString();
+    return apiRequest(`/appointments/doctor/${doctorId}${queryString ? `?${queryString}` : ''}`);
   }
 };
 

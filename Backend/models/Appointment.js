@@ -15,7 +15,7 @@ const Appointment = sequelize.define('Appointment', {
       notEmpty: true
     }
   },
-  patient_id: {
+  patientId: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
@@ -23,7 +23,7 @@ const Appointment = sequelize.define('Appointment', {
       key: 'id'
     }
   },
-  doctor_id: {
+  doctorId: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {

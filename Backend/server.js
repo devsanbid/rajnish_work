@@ -16,6 +16,8 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/appointments', require('./routes/appointments'));
 app.use('/api/invoices', require('./routes/invoices'));
 app.use('/api/reviews', require('./routes/reviews'));
+app.use('/api/prescriptions', require('./routes/prescriptionRoutes'));
+app.use('/api/patients', require('./routes/patientRoutes'));
 app.use('/api/doctor', require('./routes/doctors'));
 app.use('/api/doctors', require('./routes/doctors'));
 

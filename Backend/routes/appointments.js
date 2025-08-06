@@ -16,7 +16,7 @@ router.get('/:id', authenticateToken, getAppointment);
 router.post('/', authenticateToken, createAppointment);
 router.put('/:id', authenticateToken, updateAppointment);
 router.delete('/:id', authenticateToken, deleteAppointment);
-router.get('/doctor/:doctor_id', authenticateToken, getAppointmentsByDoctor);
+router.get('/doctor/:doctorId', authenticateToken, getAppointmentsByDoctor);
 router.get('/patient/:patient_id', authenticateToken, getAppointmentsByPatient);
 
 module.exports = router;

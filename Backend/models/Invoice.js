@@ -15,7 +15,7 @@ const Invoice = sequelize.define('Invoice', {
       notEmpty: true
     }
   },
-  patient_id: {
+  patientId: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
@@ -23,7 +23,7 @@ const Invoice = sequelize.define('Invoice', {
       key: 'id'
     }
   },
-  doctor_id: {
+  doctorId: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {

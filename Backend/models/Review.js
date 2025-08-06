@@ -7,7 +7,7 @@ const Review = sequelize.define('Review', {
     primaryKey: true,
     autoIncrement: true
   },
-  patient_id: {
+  patientId: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {
@@ -15,7 +15,7 @@ const Review = sequelize.define('Review', {
       key: 'id'
     }
   },
-  doctor_id: {
+  doctorId: {
     type: DataTypes.INTEGER,
     allowNull: false,
     references: {

@@ -8,7 +8,7 @@ const getAllReviews = async (req, res) => {
       limit = 10,
       search = '',
       rating = '',
-      doctor_id = '',
+      doctorId = '',
       is_approved = ''
     } = req.query;
 
@@ -16,7 +16,7 @@ const getAllReviews = async (req, res) => {
     const whereClause = {};
 
     if (rating) whereClause.rating = rating;
-    if (doctor_id) whereClause.doctor_id = doctor_id;
+    if (doctorId) whereClause.doctorId = doctorId;
     if (is_approved !== '') whereClause.is_approved = is_approved === 'true';
 
     if (search) {

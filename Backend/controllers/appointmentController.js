@@ -18,8 +18,8 @@ const getAllAppointments = async (req, res) => {
 
     if (status) whereClause.status = status;
     if (date) whereClause.appointment_date = date;
-    if (doctorId) whereClause.doctor_id = doctorId;
-    if (patientId) whereClause.patient_id = patientId;
+    if (doctorId) whereClause.doctorId = doctorId;
+    if (patientId) whereClause.patientId = patientId;
 
     const appointments = await Appointment.findAndCountAll({
       where: whereClause,
@@ -130,7 +130,7 @@ const createAppointment = async (req, res) => {
 
     const existingAppointment = await Appointment.findOne({
       where: {
-        doctor_id: doctorId,
+        doctorId: doctorId,
         appointment_date: appointmentDate,
         appointment_time: appointmentTime,
         status: { [Op.notIn]: ['cancelled', 'completed'] }
@@ -148,8 +148,8 @@ const createAppointment = async (req, res) => {
 
     const appointment = await Appointment.create({
       appointment_id: appointmentId,
-      patient_id: patientId,
-      doctor_id: doctorId,
+      patientId: patientId,
+      doctorId: doctorId,
       appointment_date: appointmentDate,
       appointment_time: appointmentTime,
       appointment_type: appointmentType || 'consultation',
@@ -254,7 +254,7 @@ const getAppointmentsByDoctor = async (req, res) => {
     const { doctorId } = req.params;
     const { date, status } = req.query;
 
-    const whereClause = { doctor_id: doctorId };
+    const whereClause = { doctorId: doctorId };
     if (date) whereClause.appointment_date = date;
     if (status) whereClause.status = status;
 
@@ -287,7 +287,7 @@ const getAppointmentsByPatient = async (req, res) => {
     const { patientId } = req.params;
     const { status } = req.query;
 
-    const whereClause = { patient_id: patientId };
+    const whereClause = { patientId: patientId };
     if (status) whereClause.status = status;
 
     const appointments = await Appointment.findAll({

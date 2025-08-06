@@ -94,6 +94,7 @@ import RolesAndPremissionPage from './pages/Admindashboard/RolesAndPremissionPag
 
 // Doctor Dashboard Pages
 import DoctorAppointmentPage from './pages/Doctordashboard/AppointmentPage';
+import DoctorAppointmentManagementPage from './pages/Doctordashboard/DoctorAppointmentManagementPage';
 import Doctordashboard from './pages/Doctordashboard/Doctordashboard';
 import DoctorProfilePage from './pages/Doctordashboard/DoctorProfilePage';
 import DoctorSchedulePage from './pages/Doctordashboard/DoctorSchedulePage';
@@ -329,8 +330,8 @@ function AppContent() {
                     <Route path="dashboard" element={<Doctordashboard />} />
                     
                     {/* Appointments */}
-                    <Route path="appointments" element={<Navigate to="/doctor/appointments/list" replace />} />
-                    <Route path="appointments/list" element={<DoctorAppointmentPage />} />
+                    <Route path="appointments" element={<Navigate to="/doctor/appointments/manage" replace />} />
+                    <Route path="appointments/manage" element={<DoctorAppointmentManagementPage />} />
                     <Route path="appointments/add" element={<DoctorAppointmentPage />} />
                     <Route path="appointments/:id" element={<DoctorAppointmentPage />} />
                     

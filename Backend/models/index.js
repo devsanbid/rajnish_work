@@ -5,6 +5,7 @@ const User = require('./User');
 const Appointment = require('./Appointment');
 const Invoice = require('./Invoice');
 const Review = require('./Review');
+const Prescription = require('./Prescription');
 
 User.hasMany(Appointment, { 
   foreignKey: 'patient_id', 
@@ -94,10 +95,44 @@ Review.belongsTo(Appointment, {
   as: 'appointment'
 });
 
+User.hasMany(Prescription, { 
+  foreignKey: 'patientId', 
+  as: 'patientPrescriptions',
+  onDelete: 'CASCADE'
+});
+
+User.hasMany(Prescription, { 
+  foreignKey: 'doctorId', 
+  as: 'doctorPrescriptions',
+  onDelete: 'CASCADE'
+});
+
+Prescription.belongsTo(User, { 
+  foreignKey: 'patientId', 
+  as: 'patient'
+});
+
+Prescription.belongsTo(User, { 
+  foreignKey: 'doctorId', 
+  as: 'doctor'
+});
+
+Appointment.hasMany(Prescription, { 
+  foreignKey: 'appointmentId', 
+  as: 'prescriptions',
+  onDelete: 'SET NULL'
+});
+
+Prescription.belongsTo(Appointment, {
+  foreignKey: 'appointmentId',
+  as: 'appointment'
+});
+
 module.exports = {
   sequelize,
   User,
   Appointment,
   Invoice,
-  Review
+  Review,
+  Prescription
 };
