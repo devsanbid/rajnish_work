@@ -105,6 +105,7 @@ import ReviewsPage from './pages/Doctordashboard/ReviewsPage';
 // Patient Dashboard Pages
 import PatientAppointmentPage from './pages/Patientdashboard/AppointmentPage';
 import InvoicePage from './pages/Patientdashboard/InvoicePage';
+import PatientInvoicesPage from './pages/Patientdashboard/PatientInvoicesPage';
 import PatientDashboard from './pages/Patientdashboard/PatientDashboard';
 import PatientsPrescriptionPage from './pages/Patientdashboard/PatientsPrescriptionPage';
 import PatientSettingPage from './pages/Patientdashboard/SettingPage';
@@ -392,7 +393,7 @@ function AppContent() {
                     
                     {/* Invoices & Billing */}
                     <Route path="invoices" element={<Navigate to="/patient/invoices/list" replace />} />
-                    <Route path="invoices/list" element={<InvoicePage />} />
+                    <Route path="invoices/list" element={<PatientInvoicesPage />} />
                     <Route path="invoices/:id" element={<InvoicePage />} />
                     <Route path="billing" element={<InvoicePage />} />
                     <Route path="payment-history" element={<InvoicePage />} />

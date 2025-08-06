@@ -94,35 +94,60 @@ const PatientPrescriptionPage = () => {
     
     setPurchaseLoading(true);
     try {
-      const purchaseData = {
-        billingAddress,
-        shippingAddress,
-        insuranceCoverage
-      };
+      const response = await prescriptionsAPI.purchase(selectedPrescription.id);
       
-      await prescriptionsAPI.purchase(selectedPrescription.id, purchaseData);
-      
-      // Update prescription status locally
-      setPrescriptions(prev => 
-        prev.map(p => 
-          p.id === selectedPrescription.id 
-            ? { ...p, isPurchased: true, status: 'Completed' }
-            : p
-        )
-      );
-      
-      setShowPurchaseModal(false);
-      setSelectedPrescription(null);
-      setBillingAddress('');
-      setShippingAddress('');
-      setInsuranceCoverage(0);
-      
-      alert('Prescription purchased successfully!');
+      if (response.success) {
+        // Update prescription status locally
+        setPrescriptions(prev => 
+          prev.map(p => 
+            p.id === selectedPrescription.id 
+              ? { ...p, isPurchased: true, status: 'purchased' }
+              : p
+          )
+        );
+        
+        setFilteredPrescriptions(prev => 
+          prev.map(p => 
+            p.id === selectedPrescription.id 
+              ? { ...p, isPurchased: true, status: 'purchased' }
+              : p
+          )
+        );
+        
+        setShowPurchaseModal(false);
+        setSelectedPrescription(null);
+        setBillingAddress('');
+        setShippingAddress('');
+        setInsuranceCoverage(0);
+        
+        alert('Prescription purchased successfully! Invoice created.');
+      } else {
+        alert(response.message || 'Failed to purchase prescription.');
+      }
     } catch (error) {
       console.error('Purchase failed:', error);
-      alert('Failed to purchase prescription. Please try again.');
+      if (error.message.includes('already purchased')) {
+        alert('This prescription has already been purchased. If this is an error, please contact support or try resetting the prescription status.');
+      } else {
+        alert('Failed to purchase prescription. Please try again.');
+      }
     } finally {
       setPurchaseLoading(false);
+    }
+  };
+
+  const handleResetPrescription = async (prescriptionId) => {
+    try {
+      const response = await invoicesAPI.resetPrescriptionStatus(prescriptionId);
+      if (response.success) {
+        alert('Prescription status reset successfully!');
+        loadPrescriptions();
+      } else {
+        alert(response.message || 'Failed to reset prescription status.');
+      }
+    } catch (error) {
+      console.error('Reset failed:', error);
+      alert('Failed to reset prescription status. Please try again.');
     }
   };
 
@@ -380,14 +405,25 @@ const PatientPrescriptionPage = () => {
                       </div>
                     )}
                   </div>
-                  {!prescription.isPurchased && (
-                    <button
-                      onClick={() => handlePurchase(prescription)}
-                      className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium"
-                    >
-                      Purchase
-                    </button>
-                  )}
+                  <div className="flex space-x-2">
+                    {!prescription.isPurchased && (
+                      <button
+                        onClick={() => handlePurchase(prescription)}
+                        className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium"
+                      >
+                        Purchase
+                      </button>
+                    )}
+                    {prescription.status === 'purchased' && (
+                      <button
+                        onClick={() => handleResetPrescription(prescription.id)}
+                        className="bg-yellow-600 hover:bg-yellow-700 text-white px-3 py-2 rounded-lg font-medium text-sm"
+                        title="Reset prescription status for testing"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

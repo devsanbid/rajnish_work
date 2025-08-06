@@ -1,4 +1,4 @@
-const { User, Appointment, Invoice } = require('../models');
+const { User, Appointment, Invoice, Prescription } = require('../models');
 const { Op } = require('sequelize');
 
 const getAllInvoices = async (req, res) => {
@@ -309,11 +309,184 @@ const markAsPaid = async (req, res) => {
   }
 };
 
+const purchasePrescription = async (req, res) => {
+  try {
+    const { prescriptionId } = req.params;
+    const userId = req.user.id;
+
+    const prescription = await Prescription.findByPk(prescriptionId, {
+      include: [
+        {
+          model: User,
+          as: 'doctor',
+          attributes: ['id', 'firstName', 'lastName']
+        }
+      ]
+    });
+
+    if (!prescription) {
+      return res.status(404).json({
+        success: false,
+        message: 'Prescription not found'
+      });
+    }
+
+    if (prescription.patientId !== userId) {
+      return res.status(403).json({
+        success: false,
+        message: 'Unauthorized to purchase this prescription'
+      });
+    }
+
+    if (prescription.status === 'purchased') {
+      return res.status(400).json({
+        success: false,
+        message: 'Prescription already purchased'
+      });
+    }
+
+    const invoiceNumber = `INV-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    
+    const invoice = await Invoice.create({
+      invoice_number: invoiceNumber,
+      patientId: userId,
+      doctorId: prescription.doctorId,
+      total_amount: prescription.cost || 0,
+      paid_amount: prescription.cost || 0,
+      outstanding_amount: 0,
+      payment_status: 'paid',
+      payment_method: 'cash',
+      invoice_date: new Date(),
+      payment_date: new Date(),
+      description: `Prescription purchase - ${prescription.prescriptionId}`,
+      notes: `Purchased prescription containing medications`
+    });
+
+    await prescription.update({
+      status: 'purchased',
+      purchaseDate: new Date()
+    });
+
+    const invoiceWithDetails = await Invoice.findByPk(invoice.id, {
+      include: [
+        {
+          model: User,
+          as: 'patient',
+          attributes: ['id', 'firstName', 'lastName', 'email']
+        },
+        {
+          model: User,
+          as: 'doctor',
+          attributes: ['id', 'firstName', 'lastName']
+        }
+      ]
+    });
+
+    res.json({
+      success: true,
+      message: 'Prescription purchased successfully',
+      data: {
+        invoice: invoiceWithDetails,
+        prescription: prescription
+      }
+    });
+  } catch (error) {
+    console.error('Error purchasing prescription:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to purchase prescription'
+    });
+  }
+};
+
+const getPatientInvoices = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { page = 1, limit = 10 } = req.query;
+    const offset = (page - 1) * limit;
+
+    const invoices = await Invoice.findAndCountAll({
+      where: { patientId: userId },
+      include: [
+        {
+          model: User,
+          as: 'doctor',
+          attributes: ['id', 'firstName', 'lastName', 'specialty']
+        }
+      ],
+      limit: parseInt(limit),
+      offset: parseInt(offset),
+      order: [['invoice_date', 'DESC']]
+    });
+
+    res.json({
+      success: true,
+      data: {
+        invoices: invoices.rows,
+        pagination: {
+          currentPage: parseInt(page),
+          totalPages: Math.ceil(invoices.count / limit),
+          totalItems: invoices.count,
+          itemsPerPage: parseInt(limit)
+        }
+      }
+    });
+  } catch (error) {
+    console.error('Error fetching patient invoices:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch invoices'
+    });
+  }
+};
+
+const resetPrescriptionStatus = async (req, res) => {
+  try {
+    const { prescriptionId } = req.params;
+    const userId = req.user.id;
+
+    const prescription = await Prescription.findByPk(prescriptionId);
+
+    if (!prescription) {
+      return res.status(404).json({
+        success: false,
+        message: 'Prescription not found'
+      });
+    }
+
+    if (prescription.patientId !== userId) {
+      return res.status(403).json({
+        success: false,
+        message: 'Unauthorized to reset this prescription'
+      });
+    }
+
+    await prescription.update({
+      status: 'active'
+    });
+
+    res.json({
+      success: true,
+      message: 'Prescription status reset to active',
+      data: { prescription }
+    });
+  } catch (error) {
+    console.error('Error resetting prescription status:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to reset prescription status'
+    });
+  }
+};
+
 module.exports = {
   getAllInvoices,
   getInvoice,
   createInvoice,
   updateInvoice,
   deleteInvoice,
-  markAsPaid
+  markAsPaid,
+  purchasePrescription,
+  getPatientInvoices,
+  resetPrescriptionStatus
 };

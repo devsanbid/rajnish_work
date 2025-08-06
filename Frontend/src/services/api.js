@@ -278,10 +278,9 @@ export const prescriptionsAPI = {
     });
   },
 
-  purchase: async (id, purchaseData) => {
-    return apiRequest(`/prescriptions/${id}/purchase`, {
-      method: 'POST',
-      body: JSON.stringify(purchaseData)
+  purchase: async (id) => {
+    return apiRequest(`/invoices/purchase/${id}`, {
+      method: 'POST'
     });
   },
 
@@ -340,6 +339,16 @@ export const invoicesAPI = {
 
   getStats: async () => {
     return apiRequest('/invoices/stats');
+  },
+
+  getPatientInvoices: (params = {}) => {
+    const queryString = new URLSearchParams(params).toString();
+    return apiRequest(`/invoices/patient/list${queryString ? `?${queryString}` : ''}`);
+  },
+  resetPrescriptionStatus: (prescriptionId) => {
+    return apiRequest(`/invoices/reset/${prescriptionId}`, {
+      method: 'PATCH'
+    });
   }
 };
 
