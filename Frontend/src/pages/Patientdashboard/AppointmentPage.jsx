@@ -42,15 +42,15 @@ const AppointmentPage = () => {
             
             if (appointmentsResponse.success && appointmentsResponse.data.appointments) {
               const formattedAppointments = appointmentsResponse.data.appointments.map(apt => ({
-                id: apt.appointmentId,
+                id: apt.appointment_id,
                 doctorName: apt.doctor?.user ? `${apt.doctor.user.first_name} ${apt.doctor.user.last_name}` : 'Unknown Doctor',
                 department: apt.doctor?.specialty || apt.department?.name || 'Unknown Department',
-                date: apt.appointmentDate,
-                time: apt.appointmentTime,
+                date: apt.appointment_date,
+                time: apt.appointment_time,
                 status: apt.status,
-                type: apt.appointmentType,
+                type: apt.appointment_type,
                 reason: apt.symptoms || apt.notes || 'No reason provided',
-                fee: apt.consultationFee || 'N/A'
+                fee: apt.consultation_fee || 'N/A'
               }));
               setAppointments(formattedAppointments);
               setFilteredAppointments(formattedAppointments);
@@ -189,15 +189,15 @@ const AppointmentPage = () => {
              
              if (appointmentsResponse.success && appointmentsResponse.data.appointments) {
                const formattedAppointments = appointmentsResponse.data.appointments.map(apt => ({
-                 id: apt.appointmentId,
+                 id: apt.appointment_id,
                  doctorName: apt.doctor?.user ? `${apt.doctor.user.first_name} ${apt.doctor.user.last_name}` : 'Unknown Doctor',
                  department: apt.doctor?.specialty || apt.department?.name || 'Unknown Department',
-                 date: apt.appointmentDate,
-                 time: apt.appointmentTime,
+                 date: apt.appointment_date,
+                 time: apt.appointment_time,
                  status: apt.status,
-                 type: apt.appointmentType,
+                 type: apt.appointment_type,
                  reason: apt.symptoms || apt.notes || 'No reason provided',
-                 fee: apt.consultationFee || 'N/A'
+                 fee: apt.consultation_fee || 'N/A'
                }));
                setAppointments(formattedAppointments);
                setFilteredAppointments(formattedAppointments);
@@ -425,7 +425,7 @@ const AppointmentPage = () => {
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      ${appointment.fee}
+                      {appointment.fee && appointment.fee !== 'N/A' ? `$${appointment.fee}` : 'N/A'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <div className="flex space-x-2">

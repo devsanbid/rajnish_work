@@ -80,9 +80,27 @@ const getAllAppointments = async (req, res) => {
       whereClause.appointment_type = appointmentType;
     }
 
-    // Simplified query without complex associations to avoid errors
     const { count, rows: appointments } = await Appointment.findAndCountAll({
       where: whereClause,
+      include: [
+        {
+          model: Doctor,
+          as: 'doctor',
+          include: [
+            {
+              model: User,
+              as: 'user',
+              attributes: ['first_name', 'last_name', 'email']
+            }
+          ],
+          attributes: ['id', 'specialty', 'experience']
+        },
+        {
+          model: Department,
+          as: 'department',
+          attributes: ['id', 'name']
+        }
+      ],
       limit: parseInt(limit),
       offset: parseInt(offset),
       order: [['appointment_date', 'DESC'], ['appointment_time', 'ASC']]
@@ -606,7 +624,7 @@ const getAppointmentById = async (req, res) => {
             {
               model: User,
               as: 'user',
-              attributes: ['firstName', 'lastName']
+              attributes: ['first_name', 'last_name', 'email']
             }
           ]
         },
