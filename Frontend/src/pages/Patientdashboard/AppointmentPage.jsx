@@ -36,14 +36,13 @@ const AppointmentPage = () => {
         if (storedUser) {
           try {
             const userData = JSON.parse(storedUser);
-            const patientId = userData.patientId || userData.id;
-            console.log('Loading appointments for patientId:', patientId);
-            const appointmentsResponse = await appointmentsAPI.getAll({ patientId: patientId });
+             const patientId = userData.patientId || userData.id;
+             const appointmentsResponse = await appointmentsAPI.getAll({ patientId: patientId });
             
             if (appointmentsResponse.status === 'success' && appointmentsResponse.data.appointments) {
               const formattedAppointments = appointmentsResponse.data.appointments.map(apt => ({
                 id: apt.appointment_id,
-                doctorName: apt.doctor?.user ? `${apt.doctor.user.firstName} ${apt.doctor.user.lastName}` : 'Unknown Doctor',
+                doctorName: apt.doctor?.firstName && apt.doctor?.lastName ? `${apt.doctor.firstName} ${apt.doctor.lastName}` : 'Unknown Doctor',
                 specialty: apt.doctor?.specialty || 'Unknown Specialty',
                 date: apt.appointment_date,
                 time: apt.appointment_time,
@@ -70,10 +69,8 @@ const AppointmentPage = () => {
         
         // Set doctors from API response
         if (doctorsResponse.status === 'success' && doctorsResponse.data && doctorsResponse.data.doctors) {
-          console.log('Doctors received from API:', doctorsResponse.data);
           setDoctors(doctorsResponse.data.doctors);
         } else {
-          console.log('No doctors found in API response:', doctorsResponse);
           setDoctors([]);
         }
       } catch (error) {
@@ -102,10 +99,7 @@ const AppointmentPage = () => {
 
   useEffect(() => {
     if (selectedDoctorId) {
-      console.log('Looking for doctor with ID:', selectedDoctorId);
-      console.log('Available doctors:', doctors);
       const doctor = doctors.find(d => d.id === selectedDoctorId);
-      console.log('Found doctor:', doctor);
       setSelectedDoctor(doctor);
       // Generate available slots for the selected doctor
       generateAvailableSlots();
@@ -145,14 +139,8 @@ const AppointmentPage = () => {
       const selectedDoctorFromForm = data.doctorId;
       const doctorFromList = doctors.find(d => d.id == selectedDoctorFromForm);
       
-      console.log('Form doctorId:', selectedDoctorFromForm);
-      console.log('Doctor from list:', doctorFromList);
-      console.log('All doctors:', doctors);
-      console.log('User data:', userData);
-      
       // Get patient ID from user data (assuming it's stored in userData.patientId)
       const patientId = userData.patientId || userData.id;
-      console.log('Using patientId:', patientId);
       
       const appointmentData = {
         patientId: patientId,
@@ -168,9 +156,6 @@ const AppointmentPage = () => {
         consultationFee: doctorFromList?.consultationFee || 0
       };
       
-      console.log('Selected doctor object:', selectedDoctor);
-      console.log('Appointment data being sent:', appointmentData);
-
       const response = await appointmentsAPI.create(appointmentData);
       
       if (response.status === 'success') {
@@ -482,10 +467,10 @@ const AppointmentPage = () => {
                   >
                     <option value="">Choose a doctor...</option>
                     {doctors.map(doctor => (
-                      <option key={doctor.id} value={doctor.id}>
-                        {`${doctor.firstName} ${doctor.lastName}` || 'Unknown Doctor'}
-                      </option>
-                    ))}
+                       <option key={doctor.id} value={doctor.id}>
+                         {doctor.firstName && doctor.lastName ? `${doctor.firstName} ${doctor.lastName}` : 'Unknown Doctor'}{doctor.specialty ? ` - ${doctor.specialty}` : ''}
+                       </option>
+                     ))}
                   </select>
                   {errors.doctorId && (
                     <p className="text-red-500 text-sm mt-1">{errors.doctorId.message}</p>
@@ -504,9 +489,9 @@ const AppointmentPage = () => {
                             </svg>
                           </div>
                           <div>
-                            <h4 className="font-medium text-gray-900">{`${currentDoctor.firstName} ${currentDoctor.lastName}` || 'Unknown Doctor'}</h4>
-                            <p className="text-sm text-gray-600">Doctor</p>
-                            <p className="text-sm text-gray-600">{currentDoctor.email}</p>
+                            <h4 className="font-medium text-gray-900">{currentDoctor.firstName && currentDoctor.lastName ? `${currentDoctor.firstName} ${currentDoctor.lastName}` : 'Unknown Doctor'}</h4>
+                            <p className="text-sm text-gray-600">{currentDoctor.specialty || 'Doctor'}</p>
+                            <p className="text-sm text-gray-600">{currentDoctor.email || 'No email'}</p>
                           </div>
                         </div>
                       </div>
