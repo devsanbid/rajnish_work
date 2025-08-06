@@ -16,13 +16,13 @@ const createAdminUser = async () => {
     }
 
     const adminUser = await User.create({
-      firstName: 'Admin',
-      lastName: 'User',
+      first_name: 'Admin',
+      last_name: 'User',
       email: 'admin@gmail.com',
       password: 'admin123',
       role: 'admin',
-      isActive: true,
-      isEmailVerified: true
+      is_active: true,
+      is_email_verified: true
     });
 
     console.log('🎉 Admin user created successfully!');
