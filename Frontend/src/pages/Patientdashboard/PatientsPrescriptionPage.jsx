@@ -142,11 +142,45 @@ const PatientPrescriptionPage = () => {
     const loadPrescriptions = async () => {
       setLoading(true);
       try {
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        setPrescriptions(samplePrescriptions);
-        setFilteredPrescriptions(samplePrescriptions);
+        const storedUser = localStorage.getItem('hospitalUser') || sessionStorage.getItem('hospitalUser');
+        if (storedUser) {
+          const userData = JSON.parse(storedUser);
+          const patientId = userData.patientId || userData.id;
+          
+          const response = await prescriptionsAPI.getByPatient(patientId);
+          if (response.success || response.status === 'success') {
+            const prescriptionsData = response.data?.prescriptions || response.data || [];
+            
+            const formattedPrescriptions = prescriptionsData.map(prescription => ({
+              id: prescription.id,
+              prescribedBy: `Dr. ${prescription.doctor?.user?.firstName || ''} ${prescription.doctor?.user?.lastName || ''}`.trim() || 'Unknown Doctor',
+              department: prescription.doctor?.department?.name || 'General Medicine',
+              date: prescription.createdAt || prescription.date,
+              status: prescription.status || 'active',
+              medications: prescription.medications ? JSON.parse(prescription.medications) : [],
+              diagnosis: prescription.diagnosis || 'Not specified',
+              notes: prescription.notes || '',
+              pharmacyInstructions: prescription.pharmacyInstructions || '',
+              expiryDate: prescription.expiryDate || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+              pharmacy: prescription.pharmacy || 'Default Pharmacy',
+              cost: prescription.cost || 0,
+              isPurchased: prescription.isPurchased || false
+            }));
+            
+            setPrescriptions(formattedPrescriptions);
+            setFilteredPrescriptions(formattedPrescriptions);
+          } else {
+            setPrescriptions(samplePrescriptions);
+            setFilteredPrescriptions(samplePrescriptions);
+          }
+        } else {
+          setPrescriptions(samplePrescriptions);
+          setFilteredPrescriptions(samplePrescriptions);
+        }
       } catch (error) {
         console.error('Error loading prescriptions:', error);
+        setPrescriptions(samplePrescriptions);
+        setFilteredPrescriptions(samplePrescriptions);
       } finally {
         setLoading(false);
       }
@@ -212,6 +246,7 @@ const PatientPrescriptionPage = () => {
   };
 
   const getStatusColor = (status) => {
+    if (!status) return 'bg-gray-100 text-gray-800';
     switch (status) {
       case 'active': return 'bg-green-100 text-green-800';
       case 'pending': return 'bg-yellow-100 text-yellow-800';

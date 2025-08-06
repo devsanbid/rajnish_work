@@ -3,7 +3,7 @@ const API_BASE_URL = 'http://localhost:9999/api';
 
 // Helper function to get auth token
 const getAuthToken = () => {
-  return localStorage.getItem('token') || localStorage.getItem('hospitalToken') || sessionStorage.getItem('hospitalToken');
+  return localStorage.getItem('hospitalToken') || sessionStorage.getItem('hospitalToken') || localStorage.getItem('token');
 };
 
 // Helper function to get auth headers
@@ -184,6 +184,10 @@ export const doctorsAPI = {
 
   getSchedule: async (doctorId, date) => {
     return apiRequest(`/doctors/${doctorId}/schedule?date=${date}`);
+  },
+
+  getPatients: async () => {
+    return apiRequest('/doctor/patients');
   }
 };
 

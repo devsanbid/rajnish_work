@@ -32,7 +32,7 @@ const DoctorsPage = () => {
         response = await doctorsAPI.getAll(params);
       }
       
-      if (response.success) {
+      if (response.status === 'success') {
         setDoctors(response.data.doctors || []);
         setTotalPages(response.data.pagination?.totalPages || 1);
         setCurrentPage(response.data.pagination?.currentPage || 1);

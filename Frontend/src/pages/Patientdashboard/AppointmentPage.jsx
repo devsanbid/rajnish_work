@@ -44,7 +44,7 @@ const AppointmentPage = () => {
               const formattedAppointments = appointmentsResponse.data.appointments.map(apt => ({
                 id: apt.appointment_id,
                 doctorName: apt.doctor?.user ? `${apt.doctor.user.first_name} ${apt.doctor.user.last_name}` : 'Unknown Doctor',
-                department: apt.doctor?.specialty || apt.department?.name || 'Unknown Department',
+                specialty: apt.doctor?.specialty || 'Unknown Specialty',
                 date: apt.appointment_date,
                 time: apt.appointment_time,
                 status: apt.status,
@@ -69,8 +69,8 @@ const AppointmentPage = () => {
         }
         
         // Set doctors from API response
-        if (doctorsResponse.success && doctorsResponse.data.doctors) {
-          console.log('Doctors received from API:', doctorsResponse.data.doctors);
+        if (doctorsResponse.success && doctorsResponse.data && doctorsResponse.data.doctors) {
+          console.log('Doctors received from API:', doctorsResponse.data);
           setDoctors(doctorsResponse.data.doctors);
         } else {
           console.log('No doctors found in API response:', doctorsResponse);
@@ -156,8 +156,7 @@ const AppointmentPage = () => {
       
       const appointmentData = {
         patientId: patientId,
-        doctorId: doctorFromList?.id || selectedDoctorFromForm,
-        departmentId: doctorFromList?.departmentId,
+        doctorId: selectedDoctorFromForm,
         appointmentDate: data.appointmentDate,
         appointmentTime: data.appointmentTime,
         appointmentType: data.appointmentType || 'consultation',
@@ -227,6 +226,7 @@ const AppointmentPage = () => {
   };
 
   const getStatusColor = (status) => {
+    if (!status) return 'bg-gray-100 text-gray-800';
     switch (status) {
       case 'scheduled': return 'bg-blue-100 text-blue-800';
       case 'completed': return 'bg-green-100 text-green-800';
@@ -363,7 +363,7 @@ const AppointmentPage = () => {
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Doctor & Department
+                  Doctor & Specialty
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Date & Time
@@ -403,7 +403,7 @@ const AppointmentPage = () => {
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div>
                         <div className="text-sm font-medium text-gray-900">{appointment.doctorName}</div>
-                        <div className="text-sm text-gray-500">{appointment.department}</div>
+                        <div className="text-sm text-gray-500">{appointment.specialty}</div>
                         {appointment.location && (
                           <div className="text-xs text-gray-400">{appointment.location}</div>
                         )}
@@ -483,7 +483,7 @@ const AppointmentPage = () => {
                     <option value="">Choose a doctor...</option>
                     {doctors.map(doctor => (
                       <option key={doctor.id} value={doctor.id}>
-                        {doctor.user ? `${doctor.user.first_name} ${doctor.user.last_name}` : 'Unknown Doctor'}{doctor.specialty ? ` - ${doctor.specialty}` : ''}
+                        {`${doctor.first_name} ${doctor.last_name}` || 'Unknown Doctor'}
                       </option>
                     ))}
                   </select>
@@ -504,10 +504,9 @@ const AppointmentPage = () => {
                             </svg>
                           </div>
                           <div>
-                            <h4 className="font-medium text-gray-900">{currentDoctor.user ? `${currentDoctor.user.first_name} ${currentDoctor.user.last_name}` : 'Unknown Doctor'}</h4>
-                            <p className="text-sm text-gray-600">{currentDoctor.specialty}</p>
-                            <p className="text-sm text-gray-600">{currentDoctor.experience} years experience</p>
-                            <p className="text-sm text-gray-600">{currentDoctor.user?.email}</p>
+                            <h4 className="font-medium text-gray-900">{`${currentDoctor.first_name} ${currentDoctor.last_name}` || 'Unknown Doctor'}</h4>
+                            <p className="text-sm text-gray-600">Doctor</p>
+                            <p className="text-sm text-gray-600">{currentDoctor.email}</p>
                           </div>
                         </div>
                       </div>

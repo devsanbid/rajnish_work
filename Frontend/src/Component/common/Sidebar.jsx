@@ -158,29 +158,10 @@ const Sidebar = ({
               badge: null
             },
             {
-              id: 'appointments',
-              name: 'Appointments',
-              icon: '📅',
-              path: '/doctor/appointments',
-              badge: '8',
-              subItems: [
-                { name: 'Today\'s Appointments', path: '/doctor/appointments/today', icon: '🗓️' },
-                { name: 'Upcoming', path: '/doctor/appointments/upcoming', icon: '⏰' },
-                { name: 'Completed', path: '/doctor/appointments/completed', icon: '✅' }
-              ]
-            },
-            {
               id: 'patients',
               name: 'My Patients',
               icon: '👥',
               path: '/doctor/patients',
-              badge: null
-            },
-            {
-              id: 'schedule',
-              name: 'Schedule',
-              icon: '🗓️',
-              path: '/doctor/schedule',
               badge: null
             },
             {
@@ -189,13 +170,6 @@ const Sidebar = ({
               icon: '💊',
               path: '/doctor/prescriptions',
               badge: null
-            },
-            {
-              id: 'reviews',
-              name: 'Reviews',
-              icon: '⭐',
-              path: '/doctor/reviews',
-              badge: 'new'
             },
             {
               id: 'profile',

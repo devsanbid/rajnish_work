@@ -95,7 +95,9 @@ import RolesAndPremissionPage from './pages/Admindashboard/RolesAndPremissionPag
 // Doctor Dashboard Pages
 import DoctorAppointmentPage from './pages/Doctordashboard/AppointmentPage';
 import Doctordashboard from './pages/Doctordashboard/Doctordashboard';
+import DoctorProfilePage from './pages/Doctordashboard/DoctorProfilePage';
 import DoctorSchedulePage from './pages/Doctordashboard/DoctorSchedulePage';
+import PatientsPage from './pages/Doctordashboard/PatientsPage';
 import PrescriptionsPage from './pages/Doctordashboard/PrescriptionsPage';
 import ReviewsPage from './pages/Doctordashboard/ReviewsPage';
 
@@ -113,8 +115,7 @@ import HomePage from './pages/Home/Home_page';
 // Error Page
 import ErrorPage404 from './pages/shared/ErrorPage404';
 
-// Real-time hook
-import { useRealtime } from './hooks/useRealtime';
+
 
 // Unauthorized Page Component
 const UnauthorizedPage = () => (
@@ -204,10 +205,6 @@ const LayoutWrapper = ({ children, role }) => {
 
 function AppContent() {
   const { user, isAuthenticated } = useAuth();
-  const { addEventListener, removeEventListener, emit, isConnected } = useRealtime(
-    isAuthenticated ? user?.id : null,
-    isAuthenticated ? user?.role : null
-  );
 
   return (
     <div className="App">
@@ -342,7 +339,7 @@ function AppContent() {
                     <Route path="schedule/edit" element={<DoctorSchedulePage />} />
                     
                     {/* Patients */}
-                    <Route path="patients" element={<PatientsListPage />} />
+                    <Route path="patients" element={<PatientsPage />} />
                     <Route path="patients/:id" element={<PatientsDetailsPage />} />
                     
                     {/* Prescriptions */}
@@ -361,9 +358,9 @@ function AppContent() {
                     <Route path="reports/appointments" element={<Doctordashboard />} />
                     
                     {/* Doctor Profile */}
-                    <Route path="profile" element={<AdminProfileSetting />} />
-                    <Route path="profile/edit" element={<AdminProfileSetting />} />
-                    <Route path="settings" element={<AdminProfileSetting />} />
+                    <Route path="profile" element={<DoctorProfilePage />} />
+                    <Route path="profile/edit" element={<DoctorProfilePage />} />
+                    <Route path="settings" element={<DoctorProfilePage />} />
                     
                     {/* Password Management */}
                     <Route path="change-password" element={<ChangePasswordPage />} />

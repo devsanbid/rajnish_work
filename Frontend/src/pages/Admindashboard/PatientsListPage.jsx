@@ -73,22 +73,25 @@ const PatientsListPage = () => {
 
     // Search filter
     if (searchTerm) {
-      filtered = filtered.filter(patient => 
-        patient.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        patient.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        patient.phone.includes(searchTerm) ||
-        patient.id.toLowerCase().includes(searchTerm.toLowerCase())
-      );
+      filtered = filtered.filter(patient => {
+        const fullName = patient.full_name || `${patient.user?.first_name || ''} ${patient.user?.last_name || ''}`.trim();
+        return (
+          fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          (patient.user?.email && patient.user.email.toLowerCase().includes(searchTerm.toLowerCase())) ||
+          (patient.phone && patient.phone.includes(searchTerm)) ||
+          (patient.patient_id && patient.patient_id.toLowerCase().includes(searchTerm.toLowerCase()))
+        );
+      });
     }
 
     // Status filter
     if (statusFilter !== 'all') {
-      filtered = filtered.filter(patient => patient.status.toLowerCase() === statusFilter);
+      filtered = filtered.filter(patient => (patient.status || 'active').toLowerCase() === statusFilter);
     }
 
     // Gender filter
     if (genderFilter !== 'all') {
-      filtered = filtered.filter(patient => patient.gender.toLowerCase() === genderFilter);
+      filtered = filtered.filter(patient => (patient.gender || patient.user?.gender || '').toLowerCase() === genderFilter);
     }
 
     // Department filter
@@ -115,24 +118,24 @@ const PatientsListPage = () => {
       
       switch (sortBy) {
         case 'name':
-          aValue = a.fullName.toLowerCase();
-          bValue = b.fullName.toLowerCase();
+          aValue = (a.full_name || `${a.user?.first_name || ''} ${a.user?.last_name || ''}`.trim()).toLowerCase();
+          bValue = (b.full_name || `${b.user?.first_name || ''} ${b.user?.last_name || ''}`.trim()).toLowerCase();
           break;
         case 'age':
-          aValue = a.age;
-          bValue = b.age;
+          aValue = a.date_of_birth ? new Date().getFullYear() - new Date(a.date_of_birth).getFullYear() : 0;
+          bValue = b.date_of_birth ? new Date().getFullYear() - new Date(b.date_of_birth).getFullYear() : 0;
           break;
         case 'lastVisit':
-          aValue = new Date(a.lastVisit);
-          bValue = new Date(b.lastVisit);
+          aValue = new Date(a.lastVisit || a.updatedAt);
+          bValue = new Date(b.lastVisit || b.updatedAt);
           break;
         case 'registrationDate':
-          aValue = new Date(a.registrationDate);
-          bValue = new Date(b.registrationDate);
+          aValue = new Date(a.createdAt);
+          bValue = new Date(b.createdAt);
           break;
         default:
-          aValue = a.fullName.toLowerCase();
-          bValue = b.fullName.toLowerCase();
+          aValue = (a.full_name || `${a.user?.first_name || ''} ${a.user?.last_name || ''}`.trim()).toLowerCase();
+          bValue = (b.full_name || `${b.user?.first_name || ''} ${b.user?.last_name || ''}`.trim()).toLowerCase();
       }
 
       if (sortOrder === 'asc') {
@@ -164,6 +167,7 @@ const PatientsListPage = () => {
 
   // Get status color
   const getStatusColor = (status) => {
+    if (!status) return 'bg-gray-100 text-gray-800';
     switch (status.toLowerCase()) {
       case 'active': return 'bg-green-100 text-green-800';
       case 'inactive': return 'bg-gray-100 text-gray-800';
@@ -440,43 +444,43 @@ const PatientsListPage = () => {
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
                         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
-                          {patient.profileImage ? (
+                          {patient.user?.profile_image ? (
                             <img 
-                              src={patient.profileImage} 
-                              alt={patient.fullName}
+                              src={patient.user.profile_image} 
+                              alt={patient.full_name || `${patient.user?.first_name || ''} ${patient.user?.last_name || ''}`.trim()}
                               className="w-full h-full object-cover rounded-full"
                             />
                           ) : (
                             <span className="text-white text-sm font-bold">
-                              {patient.firstName?.charAt(0)}{patient.lastName?.charAt(0)}
+                              {patient.user?.first_name?.charAt(0) || ''}{patient.user?.last_name?.charAt(0) || ''}
                             </span>
                           )}
                         </div>
                         <div className="ml-4">
-                          <div className="text-sm font-medium text-gray-900">{patient.fullName}</div>
-                          <div className="text-sm text-gray-500">{patient.id}</div>
+                          <div className="text-sm font-medium text-gray-900">{patient.full_name || `${patient.user?.first_name || ''} ${patient.user?.last_name || ''}`.trim()}</div>
+                          <div className="text-sm text-gray-500">{patient.patient_id || `PAT-${patient.id}`}</div>
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{patient.phone}</div>
-                      <div className="text-sm text-gray-500">{patient.email}</div>
+                      <div className="text-sm text-gray-900">{patient.phone || patient.user?.phone}</div>
+                      <div className="text-sm text-gray-500">{patient.user?.email}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{patient.age} years • {patient.gender}</div>
-                      <div className="text-sm text-gray-500">Blood: {patient.bloodGroup}</div>
+                      <div className="text-sm text-gray-900">{patient.date_of_birth ? new Date().getFullYear() - new Date(patient.date_of_birth).getFullYear() : 'N/A'} years • {patient.gender || patient.user?.gender || 'N/A'}</div>
+                      <div className="text-sm text-gray-500">Blood: {patient.blood_group || 'N/A'}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{patient.primaryDoctor}</div>
-                      <div className="text-sm text-gray-500">{patient.department}</div>
+                      <div className="text-sm text-gray-900">{patient.primaryDoctor || 'Not Assigned'}</div>
+                      <div className="text-sm text-gray-500">{patient.department || 'General'}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{new Date(patient.lastVisit).toLocaleDateString()}</div>
-                      <div className="text-sm text-gray-500">{patient.totalAppointments} total visits</div>
+                      <div className="text-sm text-gray-900">{patient.lastVisit ? new Date(patient.lastVisit).toLocaleDateString() : new Date(patient.updatedAt).toLocaleDateString()}</div>
+                      <div className="text-sm text-gray-500">{patient.totalAppointments || 0} total visits</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(patient.status)}`}>
-                        {patient.status}
+                      <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(patient.status || 'active')}`}>
+                        {patient.status || 'Active'}
                       </span>
                       {patient.pendingBills > 0 && (
                         <div className="text-xs text-red-600 mt-1">

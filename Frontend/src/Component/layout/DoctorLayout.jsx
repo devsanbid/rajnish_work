@@ -169,6 +169,7 @@ const DoctorLayout = ({ children }) => {
 
   // Get status color
   const getStatusColor = (status) => {
+    if (!status) return 'bg-gray-500';
     switch (status) {
       case 'available': return 'bg-green-500';
       case 'busy': return 'bg-yellow-500';
